@@ -1,0 +1,333 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/card_codes.dart';
+import '../data/wallet_store.dart';
+import '../l10n/l10n.dart';
+import '../model/wallet_item.dart';
+import 'common.dart';
+import 'edit_item_page.dart';
+import 'item_page.dart';
+import 'settings_page.dart';
+
+/// The wallet: every card and document, grouped by type, with search and
+/// folders.
+class HomePage extends ConsumerStatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  /// The folder picked above the list; null shows everything.
+  String? _folderId;
+
+  @override
+  void initState() {
+    super.initState();
+    _emptyOldTrash();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Deletes what has been in the trash for a month, and the security
+  /// codes of deleted cards.
+  Future<void> _emptyOldTrash() async {
+    try {
+      final repo = ref.read(walletRepositoryProvider);
+      final codes = ref.read(cardCodesProvider);
+      for (final item in await repo.oldTrash()) {
+        await repo.deleteForever(item);
+        await codes.remove(item.id);
+      }
+    } on Object {
+      // Next time.
+    }
+  }
+
+  Future<void> _add() async {
+    final type = await pickItemType(context);
+    if (type == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EditItemPage(type: type, folderId: _folderId),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final items = ref.watch(itemsProvider);
+    final folders = ref.watch(foldersProvider).value ?? const <WalletFolder>[];
+    final today = ref.watch(todayProvider);
+    if (_folderId != null && !folders.any((f) => f.id == _folderId)) {
+      _folderId = null;
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.appTitle),
+        actions: [
+          IconButton(
+            key: const Key('open-settings'),
+            tooltip: l.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const WalletSettingsPage(),
+              ),
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('add-item'),
+        onPressed: _add,
+        icon: const Icon(Icons.add),
+        label: Text(l.add),
+      ),
+      body: items.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text(l.couldNotOpen)),
+        data: (all) {
+          if (all.isEmpty) return _Empty();
+          final shown = [
+            for (final i in all)
+              if ((_folderId == null || i.folderId == _folderId) &&
+                  i.matches(_query.trim().toLowerCase()))
+                i,
+          ];
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: SearchBar(
+                    key: const Key('search'),
+                    controller: _search,
+                    hintText: l.searchHint,
+                    leading: const Icon(Icons.search),
+                    elevation: const WidgetStatePropertyAll(0),
+                    onChanged: (v) => setState(() => _query = v),
+                    trailing: [
+                      if (_query.isNotEmpty)
+                        IconButton(
+                          tooltip: l.clearSearch,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => setState(() {
+                            _search.clear();
+                            _query = '';
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (folders.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 48,
+                    child: ListView(
+                      key: const Key('folder-chips'),
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      children: [
+                        _chip(l.allItems, null),
+                        for (final f in folders) _chip(f.name, f.id),
+                      ],
+                    ),
+                  ),
+                ),
+              if (shown.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(l.nothingFound, textAlign: TextAlign.center),
+                    ),
+                  ),
+                ),
+              for (final type in ItemType.values)
+                ..._section(context, type, shown, today),
+              // Room for the add button over the last item.
+              const SliverToBoxAdapter(child: SizedBox(height: 88)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _chip(String label, String? id) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+    child: ChoiceChip(
+      key: Key('folder-${id ?? 'all'}'),
+      label: Text(label),
+      selected: _folderId == id,
+      onSelected: (_) => setState(() => _folderId = id),
+    ),
+  );
+
+  List<Widget> _section(
+    BuildContext context,
+    ItemType type,
+    List<WalletItem> shown,
+    DateTime today,
+  ) {
+    final items = [
+      for (final i in shown)
+        if (i.type == type) i,
+    ];
+    if (items.isEmpty) return const [];
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4),
+          child: Text(
+            typeSection(context.l10n, type),
+            key: Key('section-${type.name}'),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      ),
+      SliverList.list(
+        children: [
+          for (final item in items) ItemTile(item: item, today: today),
+        ],
+      ),
+    ];
+  }
+}
+
+/// One item in the list: its badge, name, a safe summary (never a full
+/// number) and its expiry.
+class ItemTile extends StatelessWidget {
+  const ItemTile({super.key, required this.item, required this.today});
+
+  final WalletItem item;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = itemSubtitle(context, item);
+    return ListTile(
+      key: Key('item-${item.id}'),
+      leading: TypeBadge(item.type),
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              itemName(context, item),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (item.pinned) ...[
+            const SizedBox(width: 6),
+            Icon(
+              Icons.push_pin,
+              size: 14,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+          ],
+        ],
+      ),
+      subtitle: subtitle.isEmpty
+          ? null
+          : Text(
+              subtitle,
+              key: Key('subtitle-${item.id}'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+      trailing: ExpiryBadge(item: item, today: today),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ItemPage(itemId: item.id)),
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(32, 32, 32, 120),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.account_balance_wallet_outlined,
+              size: 64,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l.emptyTitle,
+              style: theme.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l.emptyBody,
+              key: const Key('empty-body'),
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The sheet that asks what to add.
+Future<ItemType?> pickItemType(BuildContext context) {
+  final l = context.l10n;
+  return showModalBottomSheet<ItemType>(
+    context: context,
+    // Six rows overflow a small phone without it.
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                l.addWhat,
+                style: Theme.of(ctx).textTheme.titleMedium,
+              ),
+            ),
+            for (final type in ItemType.values)
+              ListTile(
+                key: Key('add-${type.name}'),
+                leading: TypeBadge(type, size: 36),
+                title: Text(typeName(l, type)),
+                subtitle: Text(typeHint(l, type)),
+                onTap: () => Navigator.pop(ctx, type),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    ),
+  );
+}

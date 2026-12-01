@@ -1,10 +1,66 @@
 # Zero-Trust Wallet
 
-Your IDs, passports, insurance, loyalty cards, passes and payment cards, encrypted on your phone and available offline. On the phone it is called **ZT Wallet**.
+Copies of your payment cards, IDs, passports, insurance, membership cards
+and tickets, end-to-end encrypted and available offline. On the phone it is
+called **ZT Wallet**; in stores and on release pages, **Zero-Trust Wallet**.
+Same account, settings and look as the other Zero-Trust apps, built on
+[Zero-Trust-Core](https://github.com/EdoSag/Zero-Trust-Core). Part of the
+[Zero-Trust suite](https://zerotrust.bz).
 
-Part of the [Zero-Trust suite](https://zerotrust.bz): one account, one lock and one look across every app, built on [Zero-Trust-Core](https://github.com/EdoSag/Zero-Trust-Core).
+ZT Wallet doesn't pay. Tap-to-pay needs a bank and a card network behind
+the app (token requestor registration with Visa and Mastercard), so this is
+a safe place for copies, not a payment app.
 
-Work in progress. Nothing is released yet.
+## What it keeps
+
+| Type | Fields | Synced as |
+| --- | --- | --- |
+| Payment card | name on card, number, expiry, bank, billing address; security code on this phone only | `card` |
+| ID or passport | document, number, full name, dates of birth, issue and expiry, country | `document` |
+| Insurance | insurer, policy number, who is covered, valid from, expiry, claims phone | `document` |
+| Membership card | shop or club, member number and name, expiry | `pass` |
+| Ticket or pass | kind, when, where, booking reference, seat | `pass` |
+| Other | your own fields, each hidden or not | `document` |
+
+Every type also has a name, a note, custom fields, a folder and a pin.
+Items are kept in `vault_items` as items of app `wallet` (sealed with the
+Wallet's own app key); folders are kind `folder`. No database change.
+
+## Private by default
+
+- **Masked numbers:** card, document and policy numbers (and custom fields
+  marked hidden) show as `•••• 4242` until the owner confirms with the
+  fingerprint or the account password. One confirmation covers a minute;
+  a shown number hides again after 30 seconds.
+- **Security codes (CVV) stay on the phone they were typed on.** They are
+  sealed with the Wallet's app key and kept in the phone's keystore-backed
+  storage, never in the synced item, a backup, an export or a share. The PCI
+  Security Standards Council counts services that keep security codes for
+  their users as in scope of PCI DSS (FAQ 1574). The rest of a card is
+  encrypted end to end on the phone, which FAQ 1233 says may keep it out of
+  scope, since the service never has the key.
+- **No screenshots:** `FLAG_SECURE` blocks screenshots and the recent-apps
+  preview.
+- **Private clipboard:** a copied number is marked sensitive (hidden from
+  the clipboard preview) and cleared after 60 seconds (30, 120 or never in
+  Settings).
+- **Search** looks in names, notes and visible fields, never in hidden
+  numbers.
+- **Locks** after one minute away, like every Zero-Trust app.
+
+## Organised
+
+Sections by type, folders (Settings, Folders), pins, "Expires in 12 days"
+and "Expired" badges in the list (payment cards run to the end of their
+month), and a trash that keeps items for 30 days. Deleting a card for good
+also forgets its security code on this phone.
+
+## Building
+
+Flutter 3.47.9. Put the shared `.env` (Supabase URL and key) in the root,
+then `flutter pub get` and `flutter run`. `flutter test` runs the tests;
+`flutter test tool/launcher_icon_test.dart` redraws the launcher icons from
+the suite's brand mark. Pushing to `main` builds a signed APK release.
 
 ## License
 
