@@ -132,6 +132,36 @@ void main() {
     expect(textOf(tester, 'value-cardNumber').data, '•••• 1111');
   });
 
+  testWidgets('editing a card asks first, since the form shows the number', (
+    tester,
+  ) async {
+    phone(tester);
+    await tester.pumpWidget(app(const ItemPage(itemId: 'visa'), items: [visa]));
+    await tester.pumpAndSettle();
+    reveal.answer = false;
+    await tester.tap(find.byKey(const Key('edit-item')));
+    await tester.pumpAndSettle();
+    expect(reveal.asked, 1);
+    expect(find.byKey(const Key('field-cardNumber')), findsNothing);
+
+    reveal.answer = true;
+    await tester.tap(find.byKey(const Key('edit-item')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('field-cardNumber')), findsOneWidget);
+  });
+
+  testWidgets('editing an item with nothing hidden does not ask', (
+    tester,
+  ) async {
+    phone(tester);
+    await tester.pumpWidget(app(const ItemPage(itemId: 'club'), items: [club]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit-item')));
+    await tester.pumpAndSettle();
+    expect(reveal.asked, 0);
+    expect(find.byKey(const Key('field-memberNumber')), findsOneWidget);
+  });
+
   testWidgets('the security code: shown from this phone, or says it is not', (
     tester,
   ) async {

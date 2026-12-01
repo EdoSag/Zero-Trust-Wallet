@@ -221,6 +221,13 @@ class WalletItem {
     return first;
   }
 
+  /// Whether it holds a value that stays masked until the owner confirms:
+  /// a secret field (card, document or policy number) or a hidden custom
+  /// field.
+  bool get hasSecrets =>
+      type.fields.any((f) => f.secret && field(f).isNotEmpty) ||
+      custom.any((c) => c.secret && c.value.isNotEmpty);
+
   /// The last day the item is good for, or null when it has none.
   DateTime? get expiresOn {
     if (type == ItemType.payment) {

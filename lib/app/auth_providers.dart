@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'incoming_links.dart';
+
 /// Every Supabase auth event (sign-in, sign-out, password-recovery link).
 final authStateChangesProvider = StreamProvider<AuthState>(
   (ref) => Supabase.instance.client.auth.onAuthStateChange,
@@ -27,8 +29,13 @@ class PasswordRecovery extends Notifier<bool> {
         state = true;
       }
     });
-    return false;
+    // A reset link that opened the app may have signed in before this
+    // screen listened.
+    return IncomingLinks.recoveryPending;
   }
 
-  void done() => state = false;
+  void done() {
+    IncomingLinks.recoveryPending = false;
+    state = false;
+  }
 }

@@ -22,6 +22,21 @@ abstract final class IncomingLinks {
   static const confirmed = 'https://zerotrust.bz/auth/confirmed/';
 
   static StreamSubscription<String>? _links;
+  static StreamSubscription<AuthState>? _auth;
+
+  /// True from a password-recovery sign-in until the reset screen is done.
+  /// Kept here because a reset link that opens the app can finish before
+  /// the first screen is built, and the event would be missed there.
+  static bool recoveryPending = false;
+
+  /// Remembers a password-recovery sign-in from now on. Call right after
+  /// Supabase.initialize, before [listen].
+  static void watchRecovery() {
+    _auth ??= Supabase.instance.client.auth.onAuthStateChange.listen((s) {
+      if (s.event == AuthChangeEvent.passwordRecovery) recoveryPending = true;
+    }, onError: (_) {});
+  }
+
   static final _used = <String>{};
 
   /// Starts handling links. Call once, after Supabase.initialize. (Reset
@@ -56,6 +71,7 @@ abstract final class IncomingLinks {
         type: OtpType.recovery,
         tokenHash: tokenHash,
       );
+      recoveryPending = true;
     } on Object catch (e) {
       // Expired or already used: the sign-in screen stays, and Forgot
       // password sends a new link.

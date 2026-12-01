@@ -18,6 +18,7 @@ Future<void> main() async {
     url: dotenv.env['SUPABASE_URL']!,
     publishableKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
+  IncomingLinks.watchRecovery();
   unawaited(IncomingLinks.listen());
   // English or Hebrew, as picked in Settings, from the first frame.
   await ZtLanguageController.preload();

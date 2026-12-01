@@ -186,6 +186,10 @@ class _ItemPageState extends ConsumerState<ItemPage> {
             tooltip: l.edit,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () async {
+              // The form shows every value in full, so it asks first, like
+              // showing or copying one does.
+              if (item.hasSecrets && !await mayReveal(context, ref)) return;
+              if (!context.mounted) return;
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => EditItemPage(type: item.type, item: item),

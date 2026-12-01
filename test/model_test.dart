@@ -86,6 +86,22 @@ void main() {
       expect(card.expiryAt(DateTime(2027, 1, 1)), ExpiryStatus.expired);
     });
 
+    test('items with hidden values', () {
+      expect(visa.hasSecrets, isTrue);
+      expect(passport.hasSecrets, isTrue);
+      expect(club.hasSecrets, isFalse);
+      expect(
+        club
+            .copyWith(
+              custom: const [
+                CustomField(label: 'PIN', value: '1', secret: true),
+              ],
+            )
+            .hasSecrets,
+        isTrue,
+      );
+    });
+
     test('unknown types read as Other', () {
       final item = WalletItem.fromJson('x', {'type': 'spaceship'});
       expect(item.type, ItemType.custom);
