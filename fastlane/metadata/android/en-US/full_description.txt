@@ -1,0 +1,31 @@
+Zero-Trust Wallet keeps copies of your payment cards, ID, passport, insurance, membership cards and tickets in one place. Everything is encrypted on your phone before it syncs, so nobody else, us included, can read it.
+
+WHAT IT KEEPS
+• Payment cards: name on card, number, expiry, bank. The network (Visa, Mastercard, Amex, Isracard and more) is recognised on the phone, and a mistyped number is flagged.
+• IDs and passports, driving licences and residence permits, with issue and expiry dates.
+• Insurance policies: insurer, policy number, who is covered, and a claims phone you can call with one tap.
+• Membership and loyalty cards, tickets, boarding passes and vouchers.
+• Anything else, with fields you name yourself, each one hidden or not.
+
+PRIVATE BY DEFAULT
+• Card, document and policy numbers stay masked until you confirm with your fingerprint or password, and hide again after 30 seconds.
+• A card's security code (CVV) is kept on this phone only: never synced, backed up or exported.
+• Screenshots and the recent-apps preview are blocked.
+• A copied number is hidden from the clipboard preview and cleared after a minute.
+• Search never looks inside hidden numbers.
+• Locks after one minute away, and opens with your fingerprint or face.
+
+ORGANISED
+• Sections by type, folders like Family or Travel, pinning, and notes.
+• "Expires in 12 days" and "Expired" badges right in the list.
+• A trash that keeps deleted items for 30 days.
+
+WHAT IT DOESN'T DO
+ZT Wallet doesn't pay. Tap-to-pay needs a bank and a card network behind the app, so it stays a safe place for copies of your cards and documents.
+
+WHY ZERO-TRUST
+• End-to-end encrypted: everything is encrypted on your phone before it syncs. We can't read it, and neither can anyone who breaks into the server.
+• One private account for every Zero-Trust app.
+• Works offline.
+• No ads, no trackers, no analytics, no data sold. Ever.
+• Open source (AGPL-3.0), so anyone can check what the app does.

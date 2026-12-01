@@ -1,0 +1,924 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_l10n_en.dart';
+import 'app_l10n_he.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppL10n
+/// returned by `AppL10n.of(context)`.
+///
+/// Applications need to include `AppL10n.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_l10n.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppL10n.localizationsDelegates,
+///   supportedLocales: AppL10n.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppL10n.supportedLocales
+/// property.
+abstract class AppL10n {
+  AppL10n(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppL10n of(BuildContext context) {
+    return Localizations.of<AppL10n>(context, AppL10n)!;
+  }
+
+  static const LocalizationsDelegate<AppL10n> delegate = _AppL10nDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('he'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ZT Wallet'**
+  String get appTitle;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. It will be cleared from the clipboard soon.'**
+  String get copied;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get call;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to the top'**
+  String get pin;
+
+  /// No description provided for @unpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpin;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @field.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get field;
+
+  /// No description provided for @reveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get reveal;
+
+  /// No description provided for @hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hide;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @revealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a hidden detail'**
+  String get revealTitle;
+
+  /// No description provided for @revealMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you to see or copy card and document numbers.'**
+  String get revealMessage;
+
+  /// No description provided for @couldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet couldn\'t be opened. Try again in a moment.'**
+  String get couldNotOpen;
+
+  /// No description provided for @couldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Try again.'**
+  String get couldNotSave;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your wallet'**
+  String get searchHint;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @allItems.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allItems;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches. Hidden numbers aren\'t searched.'**
+  String get nothingFound;
+
+  /// No description provided for @emptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet is empty'**
+  String get emptyTitle;
+
+  /// No description provided for @emptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your cards, ID, insurance, membership cards and tickets. Everything is encrypted on this phone before it syncs, so only you can read it.'**
+  String get emptyBody;
+
+  /// No description provided for @addWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to add?'**
+  String get addWhat;
+
+  /// No description provided for @typePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment card'**
+  String get typePayment;
+
+  /// No description provided for @typePaymentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit, debit or prepaid card'**
+  String get typePaymentHint;
+
+  /// No description provided for @typeIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'ID or passport'**
+  String get typeIdentity;
+
+  /// No description provided for @typeIdentityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card, passport, driving licence'**
+  String get typeIdentityHint;
+
+  /// No description provided for @typeInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get typeInsurance;
+
+  /// No description provided for @typeInsuranceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, travel, car or home policy'**
+  String get typeInsuranceHint;
+
+  /// No description provided for @typeLoyalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership card'**
+  String get typeLoyalty;
+
+  /// No description provided for @typeLoyaltyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Loyalty, club or library card'**
+  String get typeLoyaltyHint;
+
+  /// No description provided for @typePass.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket or pass'**
+  String get typePass;
+
+  /// No description provided for @typePassHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding pass, event ticket, voucher'**
+  String get typePassHint;
+
+  /// No description provided for @typeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get typeCustom;
+
+  /// No description provided for @typeCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else, with your own fields'**
+  String get typeCustomHint;
+
+  /// No description provided for @sectionPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cards'**
+  String get sectionPayment;
+
+  /// No description provided for @sectionIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'IDs and passports'**
+  String get sectionIdentity;
+
+  /// No description provided for @sectionInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get sectionInsurance;
+
+  /// No description provided for @sectionLoyalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership cards'**
+  String get sectionLoyalty;
+
+  /// No description provided for @sectionPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets and passes'**
+  String get sectionPass;
+
+  /// No description provided for @sectionCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get sectionCustom;
+
+  /// No description provided for @fieldCardholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on card'**
+  String get fieldCardholder;
+
+  /// No description provided for @fieldCardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Card number'**
+  String get fieldCardNumber;
+
+  /// No description provided for @fieldCardExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry (MM/YY)'**
+  String get fieldCardExpiry;
+
+  /// No description provided for @fieldIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank or issuer'**
+  String get fieldIssuer;
+
+  /// No description provided for @fieldBillingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing address'**
+  String get fieldBillingAddress;
+
+  /// No description provided for @fieldDocumentKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get fieldDocumentKind;
+
+  /// No description provided for @fieldDocumentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Document number'**
+  String get fieldDocumentNumber;
+
+  /// No description provided for @fieldFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fieldFullName;
+
+  /// No description provided for @fieldBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get fieldBirthDate;
+
+  /// No description provided for @fieldIssueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued on'**
+  String get fieldIssueDate;
+
+  /// No description provided for @fieldExpiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires on'**
+  String get fieldExpiryDate;
+
+  /// No description provided for @fieldCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get fieldCountry;
+
+  /// No description provided for @fieldInsurer.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurer'**
+  String get fieldInsurer;
+
+  /// No description provided for @fieldPolicyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy number'**
+  String get fieldPolicyNumber;
+
+  /// No description provided for @fieldInsured.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is covered'**
+  String get fieldInsured;
+
+  /// No description provided for @fieldValidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid from'**
+  String get fieldValidFrom;
+
+  /// No description provided for @fieldClaimsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Claims phone'**
+  String get fieldClaimsPhone;
+
+  /// No description provided for @fieldShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop or club'**
+  String get fieldShop;
+
+  /// No description provided for @fieldMemberNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Member number'**
+  String get fieldMemberNumber;
+
+  /// No description provided for @fieldMemberName.
+  ///
+  /// In en, this message translates to:
+  /// **'Member name'**
+  String get fieldMemberName;
+
+  /// No description provided for @fieldPassKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get fieldPassKind;
+
+  /// No description provided for @fieldWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get fieldWhen;
+
+  /// No description provided for @fieldPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get fieldPlace;
+
+  /// No description provided for @fieldReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking reference'**
+  String get fieldReference;
+
+  /// No description provided for @fieldSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat'**
+  String get fieldSeat;
+
+  /// No description provided for @kindIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card'**
+  String get kindIdCard;
+
+  /// No description provided for @kindPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get kindPassport;
+
+  /// No description provided for @kindDrivingLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence'**
+  String get kindDrivingLicence;
+
+  /// No description provided for @kindResidencePermit.
+  ///
+  /// In en, this message translates to:
+  /// **'Residence permit'**
+  String get kindResidencePermit;
+
+  /// No description provided for @kindBoardingPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding pass'**
+  String get kindBoardingPass;
+
+  /// No description provided for @kindTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket'**
+  String get kindTicket;
+
+  /// No description provided for @kindVoucher.
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher'**
+  String get kindVoucher;
+
+  /// No description provided for @kindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get kindOther;
+
+  /// No description provided for @expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expired;
+
+  /// No description provided for @expiresInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}}'**
+  String expiresInDays(int days);
+
+  /// No description provided for @moveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get moveToFolder;
+
+  /// No description provided for @noFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get noFolder;
+
+  /// No description provided for @noFoldersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders yet. Make them in Settings, Folders.'**
+  String get noFoldersYet;
+
+  /// No description provided for @trashQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name} to the trash?'**
+  String trashQuestion(String name);
+
+  /// No description provided for @trashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays in the trash for 30 days, on all your devices, then it is deleted for good.'**
+  String get trashBody;
+
+  /// No description provided for @moveToTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to trash'**
+  String get moveToTrash;
+
+  /// No description provided for @movedToTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to the trash'**
+  String get movedToTrash;
+
+  /// No description provided for @gone.
+  ///
+  /// In en, this message translates to:
+  /// **'This item was deleted.'**
+  String get gone;
+
+  /// No description provided for @noDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No details yet. Tap Edit to add them.'**
+  String get noDetails;
+
+  /// No description provided for @securityCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Security code (CVV)'**
+  String get securityCode;
+
+  /// No description provided for @securityCodeNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this phone. Security codes are never synced; add it here if you want it on this phone too.'**
+  String get securityCodeNotHere;
+
+  /// No description provided for @securityCodeOnlyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Kept on this phone only: never synced, backed up or exported.'**
+  String get securityCodeOnlyHere;
+
+  /// No description provided for @securityCodeSavedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. Type a new one to change it.'**
+  String get securityCodeSavedHere;
+
+  /// No description provided for @forgetSecurityCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the code from this phone'**
+  String get forgetSecurityCode;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get title;
+
+  /// No description provided for @titleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, like \"Travel card\"'**
+  String get titleHint;
+
+  /// No description provided for @addType.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {type}'**
+  String addType(String type);
+
+  /// No description provided for @editType.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {type}'**
+  String editType(String type);
+
+  /// No description provided for @addField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a field'**
+  String get addField;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Field name'**
+  String get fieldName;
+
+  /// No description provided for @fieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get fieldValue;
+
+  /// No description provided for @hideValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this value'**
+  String get hideValue;
+
+  /// No description provided for @removeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove field'**
+  String get removeField;
+
+  /// No description provided for @folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get folder;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get pickDate;
+
+  /// No description provided for @cardExpiryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'MM/YY'**
+  String get cardExpiryHint;
+
+  /// No description provided for @cardExpiryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use month and year, like 08/27'**
+  String get cardExpiryInvalid;
+
+  /// No description provided for @cardNumberLooksWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This number doesn\'t look right. Check it against the card.'**
+  String get cardNumberLooksWrong;
+
+  /// No description provided for @clearClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear copied details'**
+  String get clearClipboard;
+
+  /// No description provided for @never.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get never;
+
+  /// No description provided for @afterSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'After {n} seconds'**
+  String afterSeconds(int n);
+
+  /// No description provided for @folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get folders;
+
+  /// No description provided for @foldersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Group cards and documents, like Family or Work'**
+  String get foldersHint;
+
+  /// No description provided for @foldersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One folder} other{{n} folders}}'**
+  String foldersCount(int n);
+
+  /// No description provided for @foldersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders yet. A folder groups cards and documents, like Family or Travel.'**
+  String get foldersEmpty;
+
+  /// No description provided for @folderItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Empty} =1{One item} other{{n} items}}'**
+  String folderItems(int n);
+
+  /// No description provided for @newFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get newFolder;
+
+  /// No description provided for @renameFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get renameFolder;
+
+  /// No description provided for @folderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderName;
+
+  /// No description provided for @folderNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a folder with this name'**
+  String get folderNameTaken;
+
+  /// No description provided for @deleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get deleteFolder;
+
+  /// No description provided for @deleteFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteFolderTitle(String name);
+
+  /// No description provided for @deleteFolderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What is in it stays in your wallet, outside any folder.'**
+  String get deleteFolderBody;
+
+  /// No description provided for @trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get trash;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The trash is empty'**
+  String get trashEmpty;
+
+  /// No description provided for @trashCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One item} other{{n} items}}'**
+  String trashCount(int n);
+
+  /// No description provided for @trashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Items stay here for 30 days, then they are deleted for good.'**
+  String get trashHint;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Deleted today} =1{Deleted in a day} other{Deleted in {n} days}}'**
+  String daysLeft(int n);
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back'**
+  String get restore;
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for good'**
+  String get deleteForever;
+
+  /// No description provided for @deleteForeverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} for good?'**
+  String deleteForeverTitle(String name);
+
+  /// No description provided for @deleteForeverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be deleted on all your devices, and its security code on this phone with it.'**
+  String get deleteForeverBody;
+}
+
+class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
+  const _AppL10nDelegate();
+
+  @override
+  Future<AppL10n> load(Locale locale) {
+    return SynchronousFuture<AppL10n>(lookupAppL10n(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'he'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppL10nDelegate old) => false;
+}
+
+AppL10n lookupAppL10n(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppL10nEn();
+    case 'he':
+      return AppL10nHe();
+  }
+
+  throw FlutterError(
+    'AppL10n.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

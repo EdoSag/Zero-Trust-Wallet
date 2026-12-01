@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts Android itself shows, in the phone's language. None yet: the
+     app's own screens are translated in lib/l10n. -->
+<resources>
+</resources>
