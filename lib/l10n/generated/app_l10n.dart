@@ -1476,6 +1476,138 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Nothing to insert from this item.'**
   String get pickNoDetails;
+
+  /// No description provided for @settingImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import cards'**
+  String get settingImport;
+
+  /// No description provided for @settingImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Proton Pass, Bitwarden or Catima'**
+  String get settingImportHint;
+
+  /// No description provided for @importPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for this export'**
+  String get importPasswordTitle;
+
+  /// No description provided for @importPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Catima asked for this password when you exported.'**
+  String get importPasswordBody;
+
+  /// No description provided for @importPasswordField.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get importPasswordField;
+
+  /// No description provided for @importWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password doesn\'t open this file. Try again.'**
+  String get importWrongPassword;
+
+  /// No description provided for @importUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The Wallet can\'t read this file. Use the unencrypted JSON export from Proton Pass or Bitwarden, or Catima\'s export.'**
+  String get importUnknown;
+
+  /// No description provided for @importEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'This export is encrypted. Export again without encryption (in Proton Pass: JSON without a PGP passphrase; in Bitwarden: .json, not password protected), import it, then delete it.'**
+  String get importEncrypted;
+
+  /// No description provided for @importNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no payment or loyalty cards in this file.'**
+  String get importNothing;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from {source}?'**
+  String importTitle(String source);
+
+  /// No description provided for @importPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One payment card} other{{n} payment cards}}'**
+  String importPayment(int n);
+
+  /// No description provided for @importLoyalty.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One loyalty card} other{{n} loyalty cards}}'**
+  String importLoyalty(int n);
+
+  /// No description provided for @importCodesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Security codes (CVV) are kept on this phone only. They are never synced or backed up.'**
+  String get importCodesNote;
+
+  /// No description provided for @importLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One other entry (a login, note or identity) is not read.} other{{n} other entries (logins, notes, identities) are not read.}}'**
+  String importLeftOut(int n);
+
+  /// No description provided for @importDeleteFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The export file isn\'t encrypted: delete it once the cards are in.'**
+  String get importDeleteFile;
+
+  /// No description provided for @importAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importAction;
+
+  /// No description provided for @importWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get importWorking;
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No new cards: they were all in the Wallet already.} =1{One card imported.} other{{n} cards imported.}}'**
+  String importDone(int n);
+
+  /// No description provided for @importSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One was already in the Wallet.} other{{n} were already in the Wallet.}}'**
+  String importSkipped(int n);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some cards couldn\'t be saved. Try again.'**
+  String get importFailed;
+
+  /// No description provided for @balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balance;
+
+  /// No description provided for @tabletPickItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a card or document to see it here.'**
+  String get tabletPickItem;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

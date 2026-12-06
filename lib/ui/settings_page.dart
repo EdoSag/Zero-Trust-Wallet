@@ -7,6 +7,7 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import '../app/wallet_settings.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
+import 'card_import.dart';
 import 'common.dart';
 import 'folders_page.dart';
 import 'trash_page.dart';
@@ -42,7 +43,7 @@ class WalletSettingsPage extends ConsumerWidget {
 }
 
 /// The Wallet's own rows: reminders, the home screen widget, clear the
-/// clipboard, folders, trash.
+/// clipboard, import, folders, trash.
 class WalletSettingsRows extends ConsumerWidget {
   const WalletSettingsRows({super.key});
 
@@ -156,6 +157,13 @@ class WalletSettingsRows extends ConsumerWidget {
                 : l.afterSeconds(settings.clipboardSeconds),
           ),
           onTap: () => _pickClipboard(context, ref),
+        ),
+        ListTile(
+          key: const Key('setting-import'),
+          leading: const Icon(Icons.download_outlined),
+          title: Text(l.settingImport),
+          subtitle: Text(l.settingImportHint),
+          onTap: () => importCards(context, ref),
         ),
         ListTile(
           key: const Key('setting-folders'),

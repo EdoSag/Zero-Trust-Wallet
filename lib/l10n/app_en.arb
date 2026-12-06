@@ -413,5 +413,69 @@
   "pickNoCards": "No payment cards in the wallet yet.",
   "pickNothing": "Nothing in the wallet yet.",
   "pickMissing": "That card doesn't have this detail saved.",
-  "pickNoDetails": "Nothing to insert from this item."
+  "pickNoDetails": "Nothing to insert from this item.",
+  "settingImport": "Import cards",
+  "settingImportHint": "From Proton Pass, Bitwarden or Catima",
+  "importPasswordTitle": "Password for this export",
+  "importPasswordBody": "Catima asked for this password when you exported.",
+  "importPasswordField": "Password",
+  "importWrongPassword": "That password doesn't open this file. Try again.",
+  "importUnknown": "The Wallet can't read this file. Use the unencrypted JSON export from Proton Pass or Bitwarden, or Catima's export.",
+  "importEncrypted": "This export is encrypted. Export again without encryption (in Proton Pass: JSON without a PGP passphrase; in Bitwarden: .json, not password protected), import it, then delete it.",
+  "importNothing": "There are no payment or loyalty cards in this file.",
+  "importTitle": "Import from {source}?",
+  "@importTitle": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "importPayment": "{n, plural, =1{One payment card} other{{n} payment cards}}",
+  "@importPayment": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importLoyalty": "{n, plural, =1{One loyalty card} other{{n} loyalty cards}}",
+  "@importLoyalty": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importCodesNote": "Security codes (CVV) are kept on this phone only. They are never synced or backed up.",
+  "importLeftOut": "{n, plural, =1{One other entry (a login, note or identity) is not read.} other{{n} other entries (logins, notes, identities) are not read.}}",
+  "@importLeftOut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeleteFile": "The export file isn't encrypted: delete it once the cards are in.",
+  "importAction": "Import",
+  "importWorking": "Importing…",
+  "importDone": "{n, plural, =0{No new cards: they were all in the Wallet already.} =1{One card imported.} other{{n} cards imported.}}",
+  "@importDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importSkipped": "{n, plural, =1{One was already in the Wallet.} other{{n} were already in the Wallet.}}",
+  "@importSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "Some cards couldn't be saved. Try again.",
+  "balance": "Balance",
+  "tabletPickItem": "Pick a card or document to see it here."
 }
