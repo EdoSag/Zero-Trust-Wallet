@@ -1,4 +1,7 @@
+import 'package:zero_trust_core/zero_trust_core.dart' show ZtAttachmentRef;
+
 import 'card_number.dart';
+import 'item_code.dart';
 
 /// What a wallet item is. Each type has its own fields (see [WalletField])
 /// and is stored under one of three synced kinds (see [syncKind]).
@@ -160,6 +163,46 @@ class CustomField {
   int get hashCode => Object.hash(label, value, secret);
 }
 
+/// Which side of a card or which page a scan shows.
+enum ScanSide { front, back, page }
+
+/// A photo or PDF of the item: an encrypted file kept with the core's
+/// attachments (its own random key lives only here, inside the item, which
+/// is itself encrypted). Shared copies (Family) never carry scans.
+class ItemScan {
+  const ItemScan({required this.ref, this.side = ScanSide.page});
+
+  final ZtAttachmentRef ref;
+  final ScanSide side;
+
+  bool get isPdf => ref.mimeType == 'application/pdf';
+
+  static ItemScan? fromJson(Object? json) {
+    if (json is! Map) return null;
+    try {
+      final map = json.cast<String, Object?>();
+      return ItemScan(
+        ref: ZtAttachmentRef.fromJson(map),
+        side: ScanSide.values.firstWhere(
+          (s) => s.name == map['side'],
+          orElse: () => ScanSide.page,
+        ),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  Map<String, Object?> toJson() => {...ref.toJson(), 'side': side.name};
+
+  @override
+  bool operator ==(Object other) =>
+      other is ItemScan && other.ref == ref && other.side == side;
+
+  @override
+  int get hashCode => Object.hash(ref, side);
+}
+
 /// How soon an item runs out, for the list's badges.
 enum ExpiryStatus { none, valid, soon, expired }
 
@@ -180,6 +223,8 @@ class WalletItem {
     this.pinned = false,
     this.createdAt,
     this.trashedAt,
+    this.scans = const [],
+    this.code,
   });
 
   final String id;
@@ -199,6 +244,26 @@ class WalletItem {
 
   /// When it was moved to the trash, or null.
   final DateTime? trashedAt;
+
+  /// Photos and PDFs of the item, front first.
+  final List<ItemScan> scans;
+
+  /// The barcode or QR code shown at a till or gate, or null.
+  final ItemCode? code;
+
+  /// Whether this type can carry a barcode (loyalty cards, passes, custom
+  /// documents). Payment and ID cards never show theirs.
+  bool get canHaveCode =>
+      type == ItemType.loyalty ||
+      type == ItemType.pass ||
+      type == ItemType.custom;
+
+  /// Whether its scans show a secret (a card or document number), so
+  /// opening one asks for the fingerprint like a secret field does.
+  bool get scansAreSecret =>
+      type == ItemType.payment ||
+      type == ItemType.identity ||
+      type == ItemType.insurance;
 
   /// How many days before it runs out an item counts as "soon".
   static const soonDays = 30;
@@ -264,6 +329,7 @@ class WalletItem {
   factory WalletItem.fromJson(String id, Map<String, Object?> json) {
     final rawFields = json['fields'];
     final rawCustom = json['custom'];
+    final rawScans = json['scans'];
     return WalletItem(
       id: id,
       type: ItemType.byName(json['type']),
@@ -284,6 +350,11 @@ class WalletItem {
       pinned: json['pinned'] == true,
       createdAt: DateTime.tryParse(json['created'] as String? ?? ''),
       trashedAt: DateTime.tryParse(json['trashed'] as String? ?? ''),
+      scans: [
+        if (rawScans is List)
+          for (final s in rawScans) ?ItemScan.fromJson(s),
+      ],
+      code: ItemCode.fromJson(json['code']),
     );
   }
 
@@ -301,6 +372,8 @@ class WalletItem {
     if (pinned) 'pinned': true,
     if (createdAt != null) 'created': createdAt!.toUtc().toIso8601String(),
     if (trashedAt != null) 'trashed': trashedAt!.toUtc().toIso8601String(),
+    if (scans.isNotEmpty) 'scans': [for (final s in scans) s.toJson()],
+    if (code != null) 'code': code!.toJson(),
   };
 
   WalletItem copyWith({
@@ -311,6 +384,8 @@ class WalletItem {
     String? Function()? folderId,
     bool? pinned,
     DateTime? Function()? trashedAt,
+    List<ItemScan>? scans,
+    ItemCode? Function()? code,
   }) => WalletItem(
     id: id,
     type: type,
@@ -322,6 +397,8 @@ class WalletItem {
     pinned: pinned ?? this.pinned,
     createdAt: createdAt,
     trashedAt: trashedAt != null ? trashedAt() : this.trashedAt,
+    scans: scans ?? this.scans,
+    code: code != null ? code() : this.code,
   );
 }
 

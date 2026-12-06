@@ -471,4 +471,144 @@ class AppL10nHe extends AppL10n {
   @override
   String get deleteForeverBody =>
       'הוא יימחק בכל המכשירים שלך, ואיתו קוד האבטחה שבטלפון הזה.';
+
+  @override
+  String get scans => 'סריקות';
+
+  @override
+  String get addScan => 'הוספת סריקה';
+
+  @override
+  String get addAnotherScan => 'הוספת סריקה נוספת';
+
+  @override
+  String get scanReading => 'קורא את הסריקה…';
+
+  @override
+  String get scanFront => 'חזית';
+
+  @override
+  String get scanBack => 'גב';
+
+  @override
+  String scanPage(int number) {
+    return 'עמוד $number';
+  }
+
+  @override
+  String get scanTakePhoto => 'צילום';
+
+  @override
+  String get scanChoosePhoto => 'בחירת תמונה';
+
+  @override
+  String get scanChooseFile => 'בחירת קובץ';
+
+  @override
+  String get scanChooseFileHint => 'PDF או תמונה';
+
+  @override
+  String get scanNotPicture => 'הקובץ הזה אינו תמונה או PDF.';
+
+  @override
+  String get scanTooLarge => 'הקובץ גדול מדי. סריקה יכולה להיות עד 20 MB.';
+
+  @override
+  String get scanCouldNotKeep => 'לא ניתן היה לשמור את הסריקה. נסו שוב.';
+
+  @override
+  String get scanCouldNotOpen =>
+      'לא ניתן היה לפתוח את הסריקה. ייתכן שהיא עדיין בדרך מהטלפון האחר שלך.';
+
+  @override
+  String get scanRemove => 'הסרת הסריקה';
+
+  @override
+  String get scanSaveCopy => 'שמירת עותק';
+
+  @override
+  String get scanSaved => 'נשמר.';
+
+  @override
+  String get cropTitle => 'חיתוך';
+
+  @override
+  String get cropHint =>
+      'הזיזו והגדילו את התמונה כך שהכרטיס או העמוד ימלאו את המסגרת.';
+
+  @override
+  String get cropCard => 'כרטיס';
+
+  @override
+  String get cropPage => 'עמוד';
+
+  @override
+  String get cropWhole => 'הכול';
+
+  @override
+  String get rotate => 'סיבוב';
+
+  @override
+  String get done => 'סיום';
+
+  @override
+  String get foundTitle => 'נמצא בסריקה';
+
+  @override
+  String get foundBody =>
+      'סמנו מה למלא ובדקו כל ערך: קריאה של תמונה עלולה לטעות באות.';
+
+  @override
+  String get foundSkip => 'דילוג';
+
+  @override
+  String get foundFill => 'מילוי';
+
+  @override
+  String get addCode => 'הוספת ברקוד או קוד QR';
+
+  @override
+  String get changeCode => 'שינוי';
+
+  @override
+  String get removeCode => 'הסרה';
+
+  @override
+  String get scanCode => 'סריקה במצלמה';
+
+  @override
+  String get scanCodeHint => 'כוונו את המצלמה אל הברקוד או קוד ה-QR.';
+
+  @override
+  String get cameraRefused =>
+      'אין הרשאה למצלמה. אפשרו אותה בהגדרות הטלפון כדי לסרוק.';
+
+  @override
+  String get typeCode => 'הקלדה';
+
+  @override
+  String get codeValue => 'מספר או טקסט';
+
+  @override
+  String get codeFormat => 'סוג הקוד';
+
+  @override
+  String codeInvalid(String format) {
+    return 'זה לא יכול להיות קוד $format. בדקו את המספר או בחרו סוג אחר.';
+  }
+
+  @override
+  String get codeFromPicture => 'קריאה מתמונה';
+
+  @override
+  String get codeFromPictureHint => 'צילום מסך או תמונה של קוד QR';
+
+  @override
+  String get codeNotFound => 'לא נמצא קוד QR בתמונה.';
+
+  @override
+  String get codeCannotDraw => 'אי אפשר לצייר את הקוד הזה. בדקו את הערך שלו.';
+
+  @override
+  String get codeTapToShow => 'הקישו כדי להציג במסך מלא לסורק';
 }

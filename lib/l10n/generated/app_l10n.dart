@@ -888,6 +888,270 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'It will be deleted on all your devices, and its security code on this phone with it.'**
   String get deleteForeverBody;
+
+  /// No description provided for @scans.
+  ///
+  /// In en, this message translates to:
+  /// **'Scans'**
+  String get scans;
+
+  /// No description provided for @addScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a scan'**
+  String get addScan;
+
+  /// No description provided for @addAnotherScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another scan'**
+  String get addAnotherScan;
+
+  /// No description provided for @scanReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the scan…'**
+  String get scanReading;
+
+  /// No description provided for @scanFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get scanFront;
+
+  /// No description provided for @scanBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get scanBack;
+
+  /// No description provided for @scanPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String scanPage(int number);
+
+  /// No description provided for @scanTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get scanTakePhoto;
+
+  /// No description provided for @scanChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get scanChoosePhoto;
+
+  /// No description provided for @scanChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get scanChooseFile;
+
+  /// No description provided for @scanChooseFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A PDF or a picture'**
+  String get scanChooseFileHint;
+
+  /// No description provided for @scanNotPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a picture or a PDF.'**
+  String get scanNotPicture;
+
+  /// No description provided for @scanTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too big. A scan can be up to 20 MB.'**
+  String get scanTooLarge;
+
+  /// No description provided for @scanCouldNotKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan couldn\'t be kept. Try again.'**
+  String get scanCouldNotKeep;
+
+  /// No description provided for @scanCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan couldn\'t be opened. It may still be on its way from your other phone.'**
+  String get scanCouldNotOpen;
+
+  /// No description provided for @scanRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove scan'**
+  String get scanRemove;
+
+  /// No description provided for @scanSaveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get scanSaveCopy;
+
+  /// No description provided for @scanSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get scanSaved;
+
+  /// No description provided for @cropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get cropTitle;
+
+  /// No description provided for @cropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and zoom the photo so the card or page fills the frame.'**
+  String get cropHint;
+
+  /// No description provided for @cropCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get cropCard;
+
+  /// No description provided for @cropPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get cropPage;
+
+  /// No description provided for @cropWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole'**
+  String get cropWhole;
+
+  /// No description provided for @rotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get rotate;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @foundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Found on the scan'**
+  String get foundTitle;
+
+  /// No description provided for @foundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick what to fill in, and check each value: reading a photo can get a letter wrong.'**
+  String get foundBody;
+
+  /// No description provided for @foundSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get foundSkip;
+
+  /// No description provided for @foundFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in'**
+  String get foundFill;
+
+  /// No description provided for @addCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a barcode or QR code'**
+  String get addCode;
+
+  /// No description provided for @changeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeCode;
+
+  /// No description provided for @removeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeCode;
+
+  /// No description provided for @scanCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with the camera'**
+  String get scanCode;
+
+  /// No description provided for @scanCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the barcode or QR code.'**
+  String get scanCodeHint;
+
+  /// No description provided for @cameraRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera isn\'t allowed. Allow it in the phone\'s settings to scan.'**
+  String get cameraRefused;
+
+  /// No description provided for @typeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it in'**
+  String get typeCode;
+
+  /// No description provided for @codeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Number or text'**
+  String get codeValue;
+
+  /// No description provided for @codeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of code'**
+  String get codeFormat;
+
+  /// No description provided for @codeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be a {format} code. Check the number or pick another kind.'**
+  String codeInvalid(String format);
+
+  /// No description provided for @codeFromPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from a picture'**
+  String get codeFromPicture;
+
+  /// No description provided for @codeFromPictureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A screenshot or photo of a QR code'**
+  String get codeFromPictureHint;
+
+  /// No description provided for @codeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code was found in that picture.'**
+  String get codeNotFound;
+
+  /// No description provided for @codeCannotDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'This code can\'t be drawn. Check its value.'**
+  String get codeCannotDraw;
+
+  /// No description provided for @codeTapToShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to show it full screen for the scanner'**
+  String get codeTapToShow;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

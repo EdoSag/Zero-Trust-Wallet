@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
 import '../model/wallet_item.dart';
+import 'scan_store.dart';
 
 /// Wallet items are items of the Wallet app, sealed with its own key
 /// (`app = 'wallet'`), under three kinds: `card` (payment cards),
@@ -154,10 +155,19 @@ class WalletRepository {
   Future<void> save(WalletItem item) async =>
       collectionFor(item.type).save(_sync, await _store, item);
 
-  /// Deletes the item for good. Its security code, kept on this phone
-  /// only, goes with it (see `CardCodes`).
-  Future<void> deleteForever(WalletItem item) =>
-      collectionFor(item.type).delete(_sync, item.id);
+  /// Deletes the item for good, with its scans. Its security code, kept on
+  /// this phone only, goes with it (see `CardCodes`).
+  Future<void> deleteForever(WalletItem item) async {
+    await collectionFor(item.type).delete(_sync, item.id);
+    if (item.scans.isNotEmpty) {
+      try {
+        await _ref.read(scanStoreProvider).deleteAll(item.scans);
+      } on Object {
+        // Kept for the next try: the files are sealed and their keys went
+        // with the item, so nobody can open them.
+      }
+    }
+  }
 
   Future<void> saveFolder(WalletFolder folder) async =>
       foldersCollection.save(_sync, await _store, folder);

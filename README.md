@@ -26,6 +26,27 @@ Every type also has a name, a note, custom fields, a folder and a pin.
 Items are kept in `vault_items` as items of app `wallet` (sealed with the
 Wallet's own app key); folders are kind `folder`. No database change.
 
+## Scans and barcodes
+
+- **Scans:** a photo (taken with the phone's own camera app, which writes
+  into this app's cache, never the gallery), a picked photo, or a PDF. A
+  photo is cropped to a card or page frame, turned upright, shrunk to 2000
+  pixels and saved again as JPEG with no EXIF (no place, time or phone). It
+  is kept with the core's encrypted attachments: each file has its own
+  random key, kept only inside the (encrypted) item. Scans of payment
+  cards, IDs and policies show a lock until the owner confirms.
+- **Text from a scan:** Tesseract runs on the phone (English and Hebrew
+  models bundled). Only values that check out are offered, to tick: a card
+  number that passes the Luhn check and its expiry month; a passport's or
+  ID card's machine-readable zone (ICAO 9303 TD1, TD2 and TD3, every check
+  digit verified) for kind, number, name, dates and country; an Israeli ID
+  number with a valid check digit.
+- **Barcodes and QR codes** on membership cards, tickets and other items:
+  scanned with the camera (ZXing, every common format), typed in (checked
+  for its format), or read from a picture (QR). The item page draws it
+  black on white; a tap shows it full screen at full brightness for the
+  till. A barcode's number fills an empty member number.
+
 ## Private by default
 
 - **Masked numbers:** card, document and policy numbers (and custom fields

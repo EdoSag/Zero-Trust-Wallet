@@ -1,13 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/card_codes.dart';
+import '../data/scan_store.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
 import '../model/card_number.dart';
+import '../model/item_code.dart';
+import '../model/scan_reading.dart';
 import '../model/wallet_item.dart';
+import '../platform/camera.dart';
+import '../platform/code_reader.dart';
+import 'code_pages.dart';
 import 'common.dart';
+import 'crop_page.dart';
+import 'scan_pages.dart';
 
 /// Adds a card or document of [type], or edits [item].
 class EditItemPage extends ConsumerStatefulWidget {
@@ -66,9 +76,22 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   bool _saving = false;
   bool _numberLooksWrong = false;
 
+  late final List<ItemScan> _scans = [...?widget.item?.scans];
+
+  /// Scans stored while this form was open: deleted again if it is left
+  /// without saving.
+  final _added = <ItemScan>[];
+  bool _saved = false;
+  bool _reading = false;
+  late ItemCode? _code = widget.item?.code;
+
+  // Read when the form opens: a ref cannot be used once it has closed.
+  late final ScanStore _scanStore;
+
   @override
   void initState() {
     super.initState();
+    _scanStore = ref.read(scanStoreProvider);
     final item = widget.item;
     if (item != null && item.type == ItemType.payment) {
       ref.read(cardCodesProvider).has(item.id).then((has) {
@@ -90,6 +113,9 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
 
   @override
   void dispose() {
+    if (!_saved && _added.isNotEmpty) {
+      unawaited(_scanStore.deleteAll(_added).catchError((Object _) {}));
+    }
     _title.dispose();
     _note.dispose();
     _cvv.dispose();
@@ -156,9 +182,21 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
               custom: custom,
               note: _note.text.trim(),
               folderId: () => _folderId,
+              scans: [..._scans],
+              code: () => _canHaveCode ? _code : null,
             );
     try {
       await repo.save(item);
+      _saved = true;
+      final removed = [
+        for (final s in old?.scans ?? const <ItemScan>[])
+          if (!_scans.contains(s)) s,
+        for (final s in _added)
+          if (!_scans.contains(s)) s,
+      ];
+      if (removed.isNotEmpty) {
+        unawaited(_scanStore.deleteAll(removed).catchError((Object _) {}));
+      }
       if (widget.type == ItemType.payment) {
         if (_cvv.text.trim().isNotEmpty) {
           await codes.write(item.id, _cvv.text);
@@ -177,6 +215,253 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  bool get _canHaveCode => WalletItem(id: '', type: widget.type).canHaveCode;
+
+  /// The frame a new photo is cropped to: cards for cards, a page for a
+  /// passport, a ticket or a policy.
+  CropShape get _cropShape => switch (widget.type) {
+    ItemType.payment ||
+    ItemType.loyalty ||
+    ItemType.insurance => CropShape.card,
+    ItemType.identity =>
+      _choices[WalletField.documentKind] == 'passport'
+          ? CropShape.page
+          : CropShape.card,
+    ItemType.pass || ItemType.custom => CropShape.page,
+  };
+
+  ScanSide get _nextSide {
+    final cardLike = _cropShape == CropShape.card;
+    if (!cardLike) return ScanSide.page;
+    if (_scans.isEmpty) return ScanSide.front;
+    if (_scans.length == 1) return ScanSide.back;
+    return ScanSide.page;
+  }
+
+  Future<void> _addScan() async {
+    final added = await addScan(
+      context,
+      ref,
+      side: _nextSide,
+      shape: _cropShape,
+    );
+    if (added == null || !mounted) return;
+    setState(() {
+      _scans.add(added.scan);
+      _added.add(added.scan);
+      _reading = true;
+    });
+    var text = '';
+    try {
+      text = await added.readText();
+    } on Object {
+      // Nothing read: the scan is kept all the same.
+    }
+    if (!mounted) return;
+    setState(() => _reading = false);
+    final found = {
+      for (final e in ScanReading.of(text, widget.type).entries)
+        if (_current(e.key) != e.value) e.key: e.value,
+    };
+    if (found.isEmpty) return;
+    final picked = await pickFoundValues(context, found);
+    if (!mounted || picked.isEmpty) return;
+    setState(() {
+      for (final e in picked.entries) {
+        if (e.key.input == FieldInput.choice) {
+          _choices[e.key] = e.value;
+        } else {
+          _fields[e.key]?.text = e.value;
+        }
+      }
+    });
+  }
+
+  /// What the form holds for [f] now, as a scan's value would be written.
+  String _current(WalletField f) => switch (f.input) {
+    FieldInput.choice => _choices[f] ?? '',
+    FieldInput.cardNumber => CardNumber.digits(_fields[f]?.text ?? ''),
+    _ => (_fields[f]?.text ?? '').trim(),
+  };
+
+  void _openScan(int index) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ScanViewerPage(
+          scans: _scans,
+          title: _title.text.trim().isEmpty
+              ? typeName(context.l10n, widget.type)
+              : _title.text.trim(),
+          initial: index,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addCode() async {
+    final l = context.l10n;
+    final how = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('code-scan'),
+              leading: const Icon(Icons.qr_code_scanner),
+              title: Text(l.scanCode),
+              onTap: () => Navigator.pop(ctx, 'scan'),
+            ),
+            ListTile(
+              key: const Key('code-type'),
+              leading: const Icon(Icons.keyboard_outlined),
+              title: Text(l.typeCode),
+              onTap: () => Navigator.pop(ctx, 'type'),
+            ),
+            ListTile(
+              key: const Key('code-picture'),
+              leading: const Icon(Icons.image_search_outlined),
+              title: Text(l.codeFromPicture),
+              subtitle: Text(l.codeFromPictureHint),
+              onTap: () => Navigator.pop(ctx, 'picture'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (how == null || !mounted) return;
+    ItemCode? code;
+    switch (how) {
+      case 'scan':
+        code = await Navigator.of(context).push<ItemCode>(
+          MaterialPageRoute(builder: (_) => const ScanCodePage()),
+        );
+      case 'type':
+        code = await typeCode(context, current: _code);
+      default:
+        final bytes = await ref.read(picturesProvider).pickPhoto();
+        if (bytes == null || !mounted) return;
+        final value = await readQrFromImage(bytes);
+        if (!mounted) return;
+        if (value == null || value.isEmpty) {
+          showSnack(context, l.codeNotFound);
+          return;
+        }
+        code = ItemCode(value: value, format: CodeFormat.qr);
+    }
+    if (code == null || !mounted) return;
+    final number = _fields[WalletField.memberNumber];
+    setState(() {
+      _code = code;
+      // The number under a membership card's bars is the member number.
+      if (number != null &&
+          number.text.trim().isEmpty &&
+          code!.format.linear &&
+          RegExp(r'^\d+$').hasMatch(code.value)) {
+        number.text = code.value;
+      }
+    });
+  }
+
+  Widget _scansSection(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      key: const Key('scans-section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.scans, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        if (_scans.isNotEmpty)
+          SizedBox(
+            height: ScanThumb.size.height + 24,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _scans.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => ScanThumb(
+                key: Key('scan-$i'),
+                scan: _scans[i],
+                label: scanLabel(l, _scans, i),
+                onTap: () => _openScan(i),
+                onRemove: () => setState(() => _scans.removeAt(i)),
+              ),
+            ),
+          ),
+        if (_reading)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l.scanReading)),
+              ],
+            ),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('add-scan'),
+            onPressed: _reading ? null : _addScan,
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: Text(_scans.isEmpty ? l.addScan : l.addAnotherScan),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _codeSection(BuildContext context) {
+    final l = context.l10n;
+    final code = _code;
+    if (code == null) {
+      return OutlinedButton.icon(
+        key: const Key('add-code'),
+        onPressed: _addCode,
+        icon: const Icon(Icons.qr_code_2),
+        label: Text(l.addCode),
+      );
+    }
+    return Card.outlined(
+      key: const Key('code-section'),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CodeView(code: code),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    code.format.label,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                TextButton(
+                  key: const Key('change-code'),
+                  onPressed: _addCode,
+                  child: Text(l.changeCode),
+                ),
+                TextButton(
+                  key: const Key('remove-code'),
+                  onPressed: () => setState(() => _code = null),
+                  child: Text(l.removeCode),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -188,6 +473,8 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(labelText: l.title, hintText: l.titleHint),
       ),
+      _scansSection(context),
+      if (_canHaveCode) _codeSection(context),
     ];
     for (final f in widget.type.fields) {
       children.add(_field(context, f));
@@ -263,17 +550,21 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     final l = context.l10n;
     final label = fieldLabel(l, f);
     if (f.input == FieldInput.choice) {
-      return DropdownButtonFormField<String?>(
-        key: Key('field-${f.name}'),
-        // Long choices ("Boarding pass" in Hebrew) shrink, never overflow.
-        isExpanded: true,
-        initialValue: _choices[f],
-        decoration: InputDecoration(labelText: label),
-        items: [
-          for (final v in f.choices)
-            DropdownMenuItem(value: v, child: Text(choiceLabel(l, v))),
-        ],
-        onChanged: (v) => setState(() => _choices[f] = v),
+      // Keyed by its value, so a value filled in from a scan shows.
+      return KeyedSubtree(
+        key: ValueKey('choice-${f.name}-${_choices[f]}'),
+        child: DropdownButtonFormField<String?>(
+          key: Key('field-${f.name}'),
+          // Long choices ("Boarding pass" in Hebrew) shrink, never overflow.
+          isExpanded: true,
+          initialValue: _choices[f],
+          decoration: InputDecoration(labelText: label),
+          items: [
+            for (final v in f.choices)
+              DropdownMenuItem(value: v, child: Text(choiceLabel(l, v))),
+          ],
+          onChanged: (v) => setState(() => _choices[f] = v),
+        ),
       );
     }
     final controller = _fields[f]!;

@@ -9,8 +9,10 @@ import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
 import '../model/card_number.dart';
 import '../model/wallet_item.dart';
+import 'code_pages.dart';
 import 'common.dart';
 import 'edit_item_page.dart';
+import 'scan_pages.dart';
 
 /// One card or document, read-only. Secret values (card number, security
 /// code, ID and policy numbers) stay masked until the owner confirms with
@@ -134,6 +136,86 @@ class _ItemPageState extends ConsumerState<ItemPage> {
         .save(item.copyWith(folderId: () => picked.isEmpty ? null : picked));
   }
 
+  /// Opens the scans at [index]. Scans of cards, IDs and policies show
+  /// their numbers, so they ask first, like a hidden number does.
+  Future<void> _openScan(WalletItem item, int index) async {
+    if (item.scansAreSecret && !await mayReveal(context, ref)) return;
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ScanViewerPage(
+          scans: item.scans,
+          title: itemName(context, item),
+          initial: index,
+        ),
+      ),
+    );
+  }
+
+  Widget _scans(BuildContext context, WalletItem item) {
+    final l = context.l10n;
+    return Padding(
+      key: const Key('item-scans'),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.scans, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: ScanThumb.size.height + 24,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: item.scans.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => ScanThumb(
+                key: Key('item-scan-$i'),
+                scan: item.scans[i],
+                label: scanLabel(l, item.scans, i),
+                covered: item.scansAreSecret,
+                onTap: () => _openScan(item, i),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _code(BuildContext context, WalletItem item) {
+    final code = item.code!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Card.outlined(
+        key: const Key('item-code'),
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  FullCodePage(code: code, title: itemName(context, item)),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CodeView(code: code),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(
+                  context.l10n.codeTapToShow,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _trash(WalletItem item) async {
     final l = context.l10n;
     final ok = await confirm(
@@ -236,6 +318,7 @@ class _ItemPageState extends ConsumerState<ItemPage> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: CardFace(item: item),
             ),
+          if (item.code != null) _code(context, item),
           if (item.expiryAt(today) == ExpiryStatus.soon ||
               item.expiryAt(today) == ExpiryStatus.expired)
             Padding(
@@ -246,9 +329,13 @@ class _ItemPageState extends ConsumerState<ItemPage> {
               ),
             ),
           ...rows,
+          if (item.scans.isNotEmpty) _scans(context, item),
           if (item.note.isNotEmpty)
             ListTile(title: Text(l.note), subtitle: SelectableText(item.note)),
-          if (rows.isEmpty && item.note.isEmpty)
+          if (rows.isEmpty &&
+              item.note.isEmpty &&
+              item.scans.isEmpty &&
+              item.code == null)
             Padding(
               padding: const EdgeInsets.all(24),
               child: Text(l.noDetails, textAlign: TextAlign.center),

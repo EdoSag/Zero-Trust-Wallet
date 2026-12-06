@@ -1,7 +1,7 @@
 name: zerotrust_wallet
 description: "Zero-Trust Wallet: your IDs, insurance, loyalty and payment cards, end-to-end encrypted and available offline."
 publish_to: none
-version: 0.1.1+2
+version: 0.2.0+3
 
 environment:
   sdk: ^3.9.0
@@ -39,6 +39,26 @@ dependencies:
   file_picker: ^13.3.2
   # Hands "Export my data" to the system share sheet.
   share_plus: ^13.3.1
+  # WL1: photos of cards and documents (the camera app writes into this
+  # app's own cache, never the gallery) and pictures to read a code from.
+  image_picker: ^1.2.4
+  # Crops, shrinks and re-encodes scans (which also drops the photo's
+  # location and other EXIF data), pure Dart.
+  image: ^4.13.1
+  path_provider: ^2.1.6
+  # Scans a barcode or QR code with the camera (ZXing, no Google services),
+  # the same scanner ZT Authenticator uses.
+  qr_code_scanner_plus: ">=2.1.2 <2.2.0"
+  # Reads a code out of a picked picture (pure Dart).
+  zxing2: ^0.2.4
+  # Draws a card's barcode or QR code (Code 128, EAN, QR, PDF417, Aztec,
+  # Data Matrix...), pure Dart.
+  barcode_widget: ^2.0.4
+  # Text from scans: Tesseract runs on the phone with English and Hebrew
+  # models bundled (tessdata_fast, the same files as ZT Notes). Patched copy
+  # (Gradle 9 / AGP 9 build fix), see packages/flutter_tesseract_ocr.
+  flutter_tesseract_ocr:
+    path: packages/flutter_tesseract_ocr
 
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app
@@ -56,4 +76,6 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/tessdata_config.json
+    - assets/tessdata/
     - .env
