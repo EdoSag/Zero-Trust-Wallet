@@ -1,7 +1,5 @@
 package dev.sagron.zerotrustwallet
 
-import android.os.Bundle
-import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -13,15 +11,10 @@ import io.flutter.plugin.common.MethodChannel
  * (local_auth) needs a FragmentActivity.
  */
 class MainActivity : FlutterFragmentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        // Card numbers, ID numbers and scans never show in screenshots,
-        // screen recordings, casts or the recent-apps preview.
-        window.setFlags(
-            WindowManager.LayoutParams.FLAG_SECURE,
-            WindowManager.LayoutParams.FLAG_SECURE,
-        )
-        super.onCreate(savedInstanceState)
-    }
+    // Screenshots, screen recordings, casts and the recent-apps preview are
+    // blocked by the core's screen guard (on by default here, see
+    // bz.zerotrust.core.SCREEN_GUARD in the manifest). The activity does not
+    // set FLAG_SECURE itself, so "Allow screenshots" in Settings is obeyed.
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

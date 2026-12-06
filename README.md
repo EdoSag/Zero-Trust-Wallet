@@ -39,8 +39,9 @@ Wallet's own app key); folders are kind `folder`. No database change.
   their users as in scope of PCI DSS (FAQ 1574). The rest of a card is
   encrypted end to end on the phone, which FAQ 1233 says may keep it out of
   scope, since the service never has the key.
-- **No screenshots:** `FLAG_SECURE` blocks screenshots and the recent-apps
-  preview.
+- **No screenshots:** screenshots and the recent-apps preview are blocked
+  by default (`FLAG_SECURE`, the core's screen guard). Settings > Security >
+  Allow screenshots turns that off.
 - **Private clipboard:** a copied number is marked sensitive (hidden from
   the clipboard preview) and cleared after 60 seconds (30, 120 or never in
   Settings).
