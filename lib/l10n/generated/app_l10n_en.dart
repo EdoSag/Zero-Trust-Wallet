@@ -721,4 +721,77 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get widgetShown => 'It\'s on the home screen widget now.';
+
+  @override
+  String get familyShare => 'Show in a family circle';
+
+  @override
+  String get familyPickTitle => 'Show in a family circle';
+
+  @override
+  String get familyPickBody =>
+      'Everyone in the circle can see this item\'s details, including numbers, in their own ZT Wallet and in ZT Family. Scans and a card\'s security code stay with you.';
+
+  @override
+  String get familyNotShown => 'Not shown';
+
+  @override
+  String get familyCircleUnnamed => 'Family circle';
+
+  @override
+  String familyShownIn(String circle) {
+    return 'Shown in $circle';
+  }
+
+  @override
+  String get familyShownHint =>
+      'Others there see the details, not the scans or security code';
+
+  @override
+  String familyThroughFolder(String folder) {
+    return 'Through the folder $folder';
+  }
+
+  @override
+  String familyFolderNote(String folder, String circle) {
+    return 'Everything in the folder $folder is shown in $circle.';
+  }
+
+  @override
+  String get familyFolderShare => 'Show the folder in a family circle';
+
+  @override
+  String get familyFolderBody =>
+      'Everyone in the circle can see the details of every item in this folder, including numbers, now and as you add more. Scans and security codes stay with you.';
+
+  @override
+  String get familyNoCircles =>
+      'Join a family circle in ZT Family first. Then you can show cards and documents there.';
+
+  @override
+  String get familySection => 'From your family';
+
+  @override
+  String familyFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get familySomeone => 'someone in the family';
+
+  @override
+  String familySharedBy(String name, String circle) {
+    return 'Shared by $name in $circle';
+  }
+
+  @override
+  String familyReadOnly(String name) {
+    return 'Only $name can change it.';
+  }
+
+  @override
+  String get familySharedIcon => 'Shown in a family circle';
+
+  @override
+  String get ok => 'OK';
 }

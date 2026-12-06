@@ -67,6 +67,26 @@ Wallet's own app key); folders are kind `folder`. No database change.
   after the person confirms, and while "Show details on the home screen" is
   on; removed when it is turned off, the card goes, or on sign-out.
 
+## Family sharing
+
+- **Show an item or a folder in a ZT Family circle** (item menu, or the
+  family button on a folder). The circle is the encrypted family space ZT
+  Family creates; the server sees ciphertext only. The dialog says first
+  what the circle will see.
+- Everyone in the circle sees the item's details, numbers included, read-only
+  in their own ZT Wallet ("From your family", under the list) and in ZT
+  Family's hub. Revealing a number there still asks for their fingerprint
+  or password.
+- **Never shared:** scans (they stay in the owner's account), a card's
+  security code (it never leaves the phone it was typed on), folders, pins
+  and reminder choices.
+- The owner's phones keep the copy up to date, 2 seconds after the last
+  change. Turning sharing off, moving the item out of a shared folder,
+  trashing or deleting it removes the copy. An item's own choice wins over
+  its folder's.
+- Circle items are `wallet/item/<user id>/<item id>` (kind `wallet.item`)
+  with the suite's common family summary (title, pass time, expiry).
+
 ## Private by default
 
 - **Masked numbers:** card, document and policy numbers (and custom fields

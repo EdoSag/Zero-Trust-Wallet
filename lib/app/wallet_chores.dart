@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
+import '../data/wallet_family.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
 import '../model/reminder_plan.dart';
@@ -18,7 +19,8 @@ import 'wallet_settings.dart';
 
 /// Work the unlocked wallet does around its screens: keeps the expiry
 /// reminders and the home screen widget in step with the items, opens the
-/// item of a tapped reminder, and takes in a pass opened with the app.
+/// item of a tapped reminder, takes in a pass opened with the app, and
+/// keeps the family circles' copies of shared items up to date (WL3).
 class WalletChores extends ConsumerStatefulWidget {
   const WalletChores({super.key, required this.child});
 
@@ -38,6 +40,11 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
   AppLifecycleListener? _life;
   bool _syncQueued = false;
   String? _widgetShown;
+  Timer? _familyTimer;
+
+  /// Edits come in bursts (typing, a folder of many items): one write to
+  /// the circles after they settle.
+  static const familyDelay = Duration(seconds: 2);
 
   @override
   void initState() {
@@ -52,11 +59,13 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
       }
       _onResume();
       _queueSync();
+      _queueFamily();
     });
   }
 
   @override
   void dispose() {
+    _familyTimer?.cancel();
     _taps?.cancel();
     _life?.dispose();
     super.dispose();
@@ -101,6 +110,24 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
         await _syncWidget();
       } on Object {
         // Next change tries again.
+      }
+    });
+  }
+
+  void _queueFamily() {
+    _familyTimer?.cancel();
+    _familyTimer = Timer(familyDelay, () async {
+      if (!mounted) return;
+      final items = ref.read(allItemsProvider).value;
+      final folders = ref.read(foldersProvider).value;
+      if (items == null || folders == null) return;
+      final titles = {for (final i in items) i.id: itemName(context, i)};
+      try {
+        await ref
+            .read(familySyncProvider)
+            .call(items, folders, (i) => titles[i.id] ?? '');
+      } on Object {
+        // Offline or locked: the next change or circle sync tries again.
       }
     });
   }
@@ -180,8 +207,12 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
   Widget build(BuildContext context) {
     ref.listen(allItemsProvider, (_, _) {
       _queueSync();
+      _queueFamily();
       _openTapped();
     });
+    ref.listen(foldersProvider, (_, _) => _queueFamily());
+    // A circle joined, renamed or unlocked: bring it up to date.
+    ref.listen(familyCirclesProvider, (_, _) => _queueFamily());
     ref.listen(walletSettingsProvider, (_, _) => _queueSync());
     return widget.child;
   }

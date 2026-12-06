@@ -330,5 +330,72 @@
   "widgetRemove": "Remove from the home screen",
   "widgetConfirmTitle": "Show this card on the home screen?",
   "widgetConfirmBody": "Its name and barcode are stored unencrypted on this phone, so the home screen can show them while the wallet is locked. Then add the \"Membership card\" widget from your home screen's widget list.",
-  "widgetShown": "It's on the home screen widget now."
+  "widgetShown": "It's on the home screen widget now.",
+  "familyShare": "Show in a family circle",
+  "familyPickTitle": "Show in a family circle",
+  "familyPickBody": "Everyone in the circle can see this item's details, including numbers, in their own ZT Wallet and in ZT Family. Scans and a card's security code stay with you.",
+  "familyNotShown": "Not shown",
+  "familyCircleUnnamed": "Family circle",
+  "familyShownIn": "Shown in {circle}",
+  "@familyShownIn": {
+    "placeholders": {
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
+  "familyShownHint": "Others there see the details, not the scans or security code",
+  "familyThroughFolder": "Through the folder {folder}",
+  "@familyThroughFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "familyFolderNote": "Everything in the folder {folder} is shown in {circle}.",
+  "@familyFolderNote": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
+  "familyFolderShare": "Show the folder in a family circle",
+  "familyFolderBody": "Everyone in the circle can see the details of every item in this folder, including numbers, now and as you add more. Scans and security codes stay with you.",
+  "familyNoCircles": "Join a family circle in ZT Family first. Then you can show cards and documents there.",
+  "familySection": "From your family",
+  "familyFrom": "From {name}",
+  "@familyFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familySomeone": "someone in the family",
+  "familySharedBy": "Shared by {name} in {circle}",
+  "@familySharedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
+  "familyReadOnly": "Only {name} can change it.",
+  "@familyReadOnly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familySharedIcon": "Shown in a family circle",
+  "ok": "OK"
 }

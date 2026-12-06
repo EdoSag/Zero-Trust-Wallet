@@ -1308,6 +1308,120 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'It\'s on the home screen widget now.'**
   String get widgetShown;
+
+  /// No description provided for @familyShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in a family circle'**
+  String get familyShare;
+
+  /// No description provided for @familyPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in a family circle'**
+  String get familyPickTitle;
+
+  /// No description provided for @familyPickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the circle can see this item\'s details, including numbers, in their own ZT Wallet and in ZT Family. Scans and a card\'s security code stay with you.'**
+  String get familyPickBody;
+
+  /// No description provided for @familyNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown'**
+  String get familyNotShown;
+
+  /// No description provided for @familyCircleUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Family circle'**
+  String get familyCircleUnnamed;
+
+  /// No description provided for @familyShownIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in {circle}'**
+  String familyShownIn(String circle);
+
+  /// No description provided for @familyShownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Others there see the details, not the scans or security code'**
+  String get familyShownHint;
+
+  /// No description provided for @familyThroughFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Through the folder {folder}'**
+  String familyThroughFolder(String folder);
+
+  /// No description provided for @familyFolderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in the folder {folder} is shown in {circle}.'**
+  String familyFolderNote(String folder, String circle);
+
+  /// No description provided for @familyFolderShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the folder in a family circle'**
+  String get familyFolderShare;
+
+  /// No description provided for @familyFolderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the circle can see the details of every item in this folder, including numbers, now and as you add more. Scans and security codes stay with you.'**
+  String get familyFolderBody;
+
+  /// No description provided for @familyNoCircles.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a family circle in ZT Family first. Then you can show cards and documents there.'**
+  String get familyNoCircles;
+
+  /// No description provided for @familySection.
+  ///
+  /// In en, this message translates to:
+  /// **'From your family'**
+  String get familySection;
+
+  /// No description provided for @familyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String familyFrom(String name);
+
+  /// No description provided for @familySomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'someone in the family'**
+  String get familySomeone;
+
+  /// No description provided for @familySharedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by {name} in {circle}'**
+  String familySharedBy(String name, String circle);
+
+  /// No description provided for @familyReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} can change it.'**
+  String familyReadOnly(String name);
+
+  /// No description provided for @familySharedIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in a family circle'**
+  String get familySharedIcon;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -721,4 +721,77 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get widgetShown => 'הכרטיס מוצג עכשיו בווידג\'ט במסך הבית.';
+
+  @override
+  String get familyShare => 'הצגה במעגל משפחתי';
+
+  @override
+  String get familyPickTitle => 'הצגה במעגל משפחתי';
+
+  @override
+  String get familyPickBody =>
+      'כל מי שבמעגל יוכל לראות את פרטי הפריט, כולל המספרים, ב-ZT Wallet וב-ZT Family שלו. הסריקות וקוד האבטחה של כרטיס נשארים אצלך.';
+
+  @override
+  String get familyNotShown => 'לא מוצג';
+
+  @override
+  String get familyCircleUnnamed => 'מעגל משפחתי';
+
+  @override
+  String familyShownIn(String circle) {
+    return 'מוצג ב$circle';
+  }
+
+  @override
+  String get familyShownHint =>
+      'האחרים שם רואים את הפרטים, לא את הסריקות או קוד האבטחה';
+
+  @override
+  String familyThroughFolder(String folder) {
+    return 'דרך התיקייה $folder';
+  }
+
+  @override
+  String familyFolderNote(String folder, String circle) {
+    return 'כל מה שבתיקייה $folder מוצג ב$circle.';
+  }
+
+  @override
+  String get familyFolderShare => 'הצגת התיקייה במעגל משפחתי';
+
+  @override
+  String get familyFolderBody =>
+      'כל מי שבמעגל יוכל לראות את פרטי כל פריט בתיקייה, כולל המספרים, עכשיו וגם כשיתווספו עוד. הסריקות וקודי האבטחה נשארים אצלך.';
+
+  @override
+  String get familyNoCircles =>
+      'קודם צריך להצטרף למעגל משפחתי ב-ZT Family. אחר כך אפשר להציג בו כרטיסים ומסמכים.';
+
+  @override
+  String get familySection => 'מהמשפחה';
+
+  @override
+  String familyFrom(String name) {
+    return 'מאת $name';
+  }
+
+  @override
+  String get familySomeone => 'מישהו מהמשפחה';
+
+  @override
+  String familySharedBy(String name, String circle) {
+    return 'שותף על ידי $name ב$circle';
+  }
+
+  @override
+  String familyReadOnly(String name) {
+    return 'רק $name יכול/ה לשנות אותו.';
+  }
+
+  @override
+  String get familySharedIcon => 'מוצג במעגל משפחתי';
+
+  @override
+  String get ok => 'אישור';
 }
