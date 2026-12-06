@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -156,6 +157,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.items, isEmpty);
     expect(scanStore.files, isEmpty);
+  });
+
+  testWidgets('leaving while a save is still running keeps its scans', (
+    tester,
+  ) async {
+    phone(tester);
+    await tester.pumpWidget(
+      app(opener(const EditItemPage(type: ItemType.custom))),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open')));
+    await tester.pumpAndSettle();
+    files.next = ('policy.pdf', Uint8List.fromList('%PDF-1.7 x'.codeUnits));
+    await tester.tap(find.byKey(const Key('add-scan')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('scan-file')));
+    await settle(tester);
+    expect(scanStore.files, hasLength(1));
+
+    // A slow save, and the person goes back before it finishes.
+    final hold = repo.holdSaves = Completer<void>();
+    await tester.tap(find.byKey(const Key('save-item')));
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(scanStore.files, hasLength(1));
+    hold.complete();
+    await tester.pumpAndSettle();
+    // Saved with its scan, and the scan's file is still there.
+    expect(repo.items.single.scans, hasLength(1));
+    expect(scanStore.files, hasLength(1));
+    expect(scanStore.deleted, isEmpty);
   });
 
   testWidgets('removing a scan deletes its file once saved', (tester) async {
