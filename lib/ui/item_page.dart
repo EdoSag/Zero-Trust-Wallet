@@ -270,7 +270,11 @@ class _ItemPageState extends ConsumerState<ItemPage> {
             onPressed: () async {
               // The form shows every value in full, so it asks first, like
               // showing or copying one does.
-              if (item.hasSecrets && !await mayReveal(context, ref)) return;
+              if ((item.hasSecrets ||
+                      (item.scansAreSecret && item.scans.isNotEmpty)) &&
+                  !await mayReveal(context, ref)) {
+                return;
+              }
               if (!context.mounted) return;
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(

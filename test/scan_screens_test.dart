@@ -317,6 +317,27 @@ void main() {
     expect(files.saved.single, endsWith('2.jpg'));
   });
 
+  testWidgets('editing an ID with only scans asks first too', (tester) async {
+    phone(tester);
+    // No secret field filled in, but a scan of the document.
+    final item = passport.copyWith(fields: const {}, scans: [scanOf('1')]);
+    await tester.pumpWidget(
+      app(opener(const ItemPage(itemId: 'passport')), items: [item]),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open')));
+    await tester.pumpAndSettle();
+    reveal.answer = false;
+    await tester.tap(find.byKey(const Key('edit-item')));
+    await tester.pumpAndSettle();
+    expect(reveal.asked, 1);
+    expect(find.byKey(const Key('save-item')), findsNothing);
+    reveal.answer = true;
+    await tester.tap(find.byKey(const Key('edit-item')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('save-item')), findsOneWidget);
+  });
+
   testWidgets('deleting for good takes the scans with it', (tester) async {
     phone(tester);
     final item = club.copyWith(

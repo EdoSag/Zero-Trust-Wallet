@@ -151,7 +151,14 @@ class Mrz {
     final number = b.substring(0, 9);
     final birth = _digits(b.substring(13, 19));
     final expiry = _digits(b.substring(21, 27));
-    if (!_checks(number, b[9]) && !_checks(_digits(number), _digits(b[9]))) {
+    // The number that passed its check: as read, or with look-alike
+    // letters read as digits.
+    final String checked;
+    if (_checks(number, b[9])) {
+      checked = number;
+    } else if (_checks(_digits(number), _digits(b[9]))) {
+      checked = _digits(number);
+    } else {
       return null;
     }
     if (!_checks(birth, _digits(b[19])) || !_checks(expiry, _digits(b[27]))) {
@@ -164,7 +171,7 @@ class Mrz {
     return Mrz(
       documentCode: a.substring(0, 2).replaceAll('<', ''),
       issuingState: a.substring(2, 5).replaceAll('<', ''),
-      documentNumber: number.replaceAll('<', ''),
+      documentNumber: checked.replaceAll('<', ''),
       surname: surname,
       givenNames: given,
       nationality: b.substring(10, 13).replaceAll('<', ''),
@@ -181,7 +188,14 @@ class Mrz {
     final number = a.substring(5, 14);
     final birth = _digits(b.substring(0, 6));
     final expiry = _digits(b.substring(8, 14));
-    if (!_checks(number, a[14]) && !_checks(_digits(number), _digits(a[14]))) {
+    // The number that passed its check: as read, or with look-alike
+    // letters read as digits.
+    final String checked;
+    if (_checks(number, a[14])) {
+      checked = number;
+    } else if (_checks(_digits(number), _digits(a[14]))) {
+      checked = _digits(number);
+    } else {
       return null;
     }
     if (!_checks(birth, _digits(b[6])) || !_checks(expiry, _digits(b[14]))) {
@@ -194,7 +208,7 @@ class Mrz {
     return Mrz(
       documentCode: a.substring(0, 2).replaceAll('<', ''),
       issuingState: a.substring(2, 5).replaceAll('<', ''),
-      documentNumber: number.replaceAll('<', ''),
+      documentNumber: checked.replaceAll('<', ''),
       surname: surname,
       givenNames: given,
       nationality: b.substring(15, 18).replaceAll('<', ''),
