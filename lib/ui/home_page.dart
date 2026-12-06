@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/wallet_chores.dart';
 import '../data/card_codes.dart';
+import '../data/wallet_family.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
+import '../model/family_share.dart';
 import '../model/wallet_item.dart';
 import 'common.dart';
 import 'edit_item_page.dart';
@@ -76,6 +78,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final items = ref.watch(itemsProvider);
     final folders = ref.watch(foldersProvider).value ?? const <WalletFolder>[];
     final today = ref.watch(todayProvider);
+    final family = ref.watch(familyItemsProvider).value ?? const <FamilyItem>[];
+    final foldersById = {for (final f in folders) f.id: f};
     if (_folderId != null && !folders.any((f) => f.id == _folderId)) {
       _folderId = null;
     }
@@ -106,13 +110,25 @@ class _HomePageState extends ConsumerState<HomePage> {
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(child: Text(l.couldNotOpen)),
           data: (all) {
-            if (all.isEmpty) return _Empty();
+            if (all.isEmpty && family.isEmpty) return _Empty();
+            final query = _query.trim().toLowerCase();
             final shown = [
               for (final i in all)
                 if ((_folderId == null || i.folderId == _folderId) &&
-                    i.matches(_query.trim().toLowerCase()))
+                    i.matches(query))
                   i,
             ];
+            // Other members' items: under everything, not in a folder.
+            final fromFamily =
+                <FamilyItem>[
+                  if (_folderId == null)
+                    for (final f in family)
+                      if (f.item.matches(query)) f,
+                ]..sort(
+                  (a, b) => itemName(context, a.item).toLowerCase().compareTo(
+                    itemName(context, b.item).toLowerCase(),
+                  ),
+                );
             return CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
@@ -154,7 +170,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                     ),
                   ),
-                if (shown.isEmpty)
+                if (shown.isEmpty && fromFamily.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
@@ -168,7 +184,16 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                   ),
                 for (final type in ItemType.values)
-                  ..._section(context, type, shown, today),
+                  ..._section(context, type, shown, today, foldersById),
+                if (fromFamily.isNotEmpty) ...[
+                  _heading(context, l.familySection, 'section-family'),
+                  SliverList.list(
+                    children: [
+                      for (final f in fromFamily)
+                        ItemTile(item: f.item, today: today, family: f),
+                    ],
+                  ),
+                ],
                 // Room for the add button over the last item.
                 const SliverToBoxAdapter(child: SizedBox(height: 88)),
               ],
@@ -189,11 +214,26 @@ class _HomePageState extends ConsumerState<HomePage> {
     ),
   );
 
+  Widget _heading(BuildContext context, String text, String key) =>
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4),
+          child: Text(
+            text,
+            key: Key(key),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      );
+
   List<Widget> _section(
     BuildContext context,
     ItemType type,
     List<WalletItem> shown,
     DateTime today,
+    Map<String, WalletFolder> folders,
   ) {
     final items = [
       for (final i in shown)
@@ -201,21 +241,19 @@ class _HomePageState extends ConsumerState<HomePage> {
     ];
     if (items.isEmpty) return const [];
     return [
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4),
-          child: Text(
-            typeSection(context.l10n, type),
-            key: Key('section-${type.name}'),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-        ),
+      _heading(
+        context,
+        typeSection(context.l10n, type),
+        'section-${type.name}',
       ),
       SliverList.list(
         children: [
-          for (final item in items) ItemTile(item: item, today: today),
+          for (final item in items)
+            ItemTile(
+              item: item,
+              today: today,
+              shared: FamilyShare.circleOf(item, folders) != null,
+            ),
         ],
       ),
     ];
@@ -223,18 +261,38 @@ class _HomePageState extends ConsumerState<HomePage> {
 }
 
 /// One item in the list: its badge, name, a safe summary (never a full
-/// number) and its expiry.
+/// number) and its expiry. A [family] item says whose it is and opens
+/// read-only; a [shared] one carries the family icon.
 class ItemTile extends StatelessWidget {
-  const ItemTile({super.key, required this.item, required this.today});
+  const ItemTile({
+    super.key,
+    required this.item,
+    required this.today,
+    this.shared = false,
+    this.family,
+  });
 
   final WalletItem item;
   final DateTime today;
+  final bool shared;
+  final FamilyItem? family;
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = itemSubtitle(context, item);
+    final l = context.l10n;
+    final family = this.family;
+    final summary = itemSubtitle(context, item);
+    final subtitle = family == null
+        ? summary
+        : [
+            l.familyFrom(
+              family.ownerName.isEmpty ? l.familySomeone : family.ownerName,
+            ),
+            if (summary.isNotEmpty) summary,
+          ].join(' · ');
+    final outline = Theme.of(context).colorScheme.outline;
     return ListTile(
-      key: Key('item-${item.id}'),
+      key: Key(family == null ? 'item-${item.id}' : 'family-${family.key}'),
       leading: TypeBadge(item.type),
       title: Row(
         children: [
@@ -245,12 +303,18 @@ class ItemTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (item.pinned) ...[
+          if (item.pinned && family == null) ...[
+            const SizedBox(width: 6),
+            Icon(Icons.push_pin, size: 14, color: outline),
+          ],
+          if (shared) ...[
             const SizedBox(width: 6),
             Icon(
-              Icons.push_pin,
+              Icons.family_restroom_outlined,
+              key: Key('shared-${item.id}'),
               size: 14,
-              color: Theme.of(context).colorScheme.outline,
+              color: outline,
+              semanticLabel: l.familySharedIcon,
             ),
           ],
         ],
@@ -259,13 +323,21 @@ class ItemTile extends StatelessWidget {
           ? null
           : Text(
               subtitle,
-              key: Key('subtitle-${item.id}'),
+              key: Key(
+                family == null
+                    ? 'subtitle-${item.id}'
+                    : 'subtitle-${family.key}',
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
       trailing: ExpiryBadge(item: item, today: today),
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ItemPage(itemId: item.id)),
+        MaterialPageRoute<void>(
+          builder: (_) => family == null
+              ? ItemPage(itemId: item.id)
+              : ItemPage.family(family),
+        ),
       ),
     );
   }

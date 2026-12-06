@@ -6,23 +6,33 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app/wallet_settings.dart';
 import '../data/card_codes.dart';
+import '../data/wallet_family.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
 import '../model/card_number.dart';
+import '../model/family_share.dart';
 import '../model/wallet_item.dart';
 import '../platform/device_bridge.dart';
 import 'code_pages.dart';
 import 'common.dart';
 import 'edit_item_page.dart';
+import 'family_ui.dart';
 import 'scan_pages.dart';
 
 /// One card or document, read-only. Secret values (card number, security
 /// code, ID and policy numbers) stay masked until the owner confirms with
 /// the fingerprint or password, and hide again after [showFor].
+///
+/// [ItemPage.family] shows what another member shows in a family circle:
+/// the same view, with nothing to change and no security code.
 class ItemPage extends ConsumerStatefulWidget {
-  const ItemPage({super.key, required this.itemId});
+  const ItemPage({super.key, required this.itemId}) : family = null;
+
+  ItemPage.family(FamilyItem this.family, {super.key})
+    : itemId = family.item.id;
 
   final String itemId;
+  final FamilyItem? family;
 
   /// How long a revealed secret stays on screen.
   static const showFor = Duration(seconds: 30);
@@ -279,37 +289,72 @@ class _ItemPageState extends ConsumerState<ItemPage> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _pickCircle(
+    WalletItem item,
+    List<FamilyCircle> circles,
+    WalletFolder? folder,
+  ) async {
+    final l = context.l10n;
+    final picked = await pickFamilyCircle(
+      context,
+      circles: circles,
+      current: item.familyCircle,
+      title: l.familyPickTitle,
+      body: l.familyPickBody,
+      note: folder?.familyCircle == null
+          ? null
+          : l.familyFolderNote(
+              folder!.name,
+              circleNameOf(l, circles, folder.familyCircle!),
+            ),
+    );
+    if (picked == null || !mounted) return;
+    final circle = picked.isEmpty ? null : picked;
+    if (circle == item.familyCircle) return;
+    await ref
+        .read(walletRepositoryProvider)
+        .save(item.copyWith(familyCircle: () => circle));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final all = ref.watch(allItemsProvider).value ?? const <WalletItem>[];
-    final item = all.where((i) => i.id == widget.itemId).firstOrNull;
-    if (item == null) {
+    final family = widget.family;
+    final WalletItem? found;
+    if (family != null) {
+      // Kept up to date while open; gone when its owner stops showing it.
+      final live = ref.watch(familyItemsProvider).value;
+      found = live == null
+          ? family.item
+          : live.where((f) => f.key == family.key).firstOrNull?.item;
+    } else {
+      final all = ref.watch(allItemsProvider).value ?? const <WalletItem>[];
+      found = all.where((i) => i.id == widget.itemId).firstOrNull;
+    }
+    if (found == null) {
       return Scaffold(
         appBar: AppBar(),
         body: Center(child: Text(l.gone)),
       );
     }
+    final item = found;
+    if (family != null) return _familyView(context, item, family);
     unawaited(_loadHasCvv(item));
+    final circles =
+        ref.watch(familyCirclesProvider).value ?? const <FamilyCircle>[];
+    final folders = {
+      for (final f
+          in ref.watch(foldersProvider).value ?? const <WalletFolder>[])
+        f.id: f,
+    };
+    final circle = FamilyShare.circleOf(item, folders);
+    final folder = folders[item.folderId];
     final today = ref.watch(todayProvider);
     final settings = ref.watch(walletSettingsProvider);
     final onWidget = settings.widgetDetails && settings.widgetItemId == item.id;
     final canCalendar = item.happensAt != null || item.expiresOn != null;
     final canWidget = item.type == ItemType.loyalty && item.code != null;
-    final rows = <Widget>[];
-    for (final f in item.type.fields) {
-      final raw = item.field(f);
-      if (raw.isEmpty) continue;
-      rows.add(_row(context, item, f));
-      if (f == WalletField.cardExpiry) rows.add(_cvvRow(item));
-    }
-    if (item.type == ItemType.payment &&
-        item.field(WalletField.cardExpiry).isEmpty) {
-      rows.add(_cvvRow(item));
-    }
-    for (var i = 0; i < item.custom.length; i++) {
-      rows.add(_customRow(item.custom[i], i));
-    }
+    final rows = _detailRows(context, item, withCvv: true);
     return Scaffold(
       appBar: AppBar(
         title: Text(itemName(context, item)),
@@ -346,6 +391,8 @@ class _ItemPageState extends ConsumerState<ItemPage> {
                   _addToCalendar(item);
                 case 'widget':
                   _toggleWidget(item, onWidget);
+                case 'family':
+                  _pickCircle(item, circles, folder);
                 case 'trash':
                   _trash(item);
               }
@@ -369,6 +416,11 @@ class _ItemPageState extends ConsumerState<ItemPage> {
                   child: Text(onWidget ? l.widgetRemove : l.widgetShow),
                 ),
               PopupMenuItem(
+                key: const Key('menu-family'),
+                value: 'family',
+                child: Text(l.familyShare),
+              ),
+              PopupMenuItem(
                 key: const Key('menu-trash'),
                 value: 'trash',
                 child: Text(l.moveToTrash),
@@ -386,6 +438,18 @@ class _ItemPageState extends ConsumerState<ItemPage> {
               child: CardFace(item: item),
             ),
           if (item.code != null) _code(context, item),
+          if (circle != null)
+            ListTile(
+              key: const Key('family-row'),
+              leading: const Icon(Icons.family_restroom_outlined),
+              title: Text(l.familyShownIn(circleNameOf(l, circles, circle))),
+              subtitle: Text(
+                item.familyCircle == null && folder != null
+                    ? l.familyThroughFolder(folder.name)
+                    : l.familyShownHint,
+              ),
+              onTap: () => _pickCircle(item, circles, folder),
+            ),
           if (item.expiryAt(today) == ExpiryStatus.soon ||
               item.expiryAt(today) == ExpiryStatus.expired)
             Padding(
@@ -407,6 +471,72 @@ class _ItemPageState extends ConsumerState<ItemPage> {
               padding: const EdgeInsets.all(24),
               child: Text(l.noDetails, textAlign: TextAlign.center),
             ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _detailRows(
+    BuildContext context,
+    WalletItem item, {
+    required bool withCvv,
+  }) {
+    final rows = <Widget>[];
+    for (final f in item.type.fields) {
+      final raw = item.field(f);
+      if (raw.isEmpty) continue;
+      rows.add(_row(context, item, f));
+      if (withCvv && f == WalletField.cardExpiry) rows.add(_cvvRow(item));
+    }
+    if (withCvv &&
+        item.type == ItemType.payment &&
+        item.field(WalletField.cardExpiry).isEmpty) {
+      rows.add(_cvvRow(item));
+    }
+    for (var i = 0; i < item.custom.length; i++) {
+      rows.add(_customRow(item.custom[i], i));
+    }
+    return rows;
+  }
+
+  /// Another member's item: read-only, who shows it, no security code
+  /// (it never leaves its owner's phone).
+  Widget _familyView(BuildContext context, WalletItem item, FamilyItem from) {
+    final l = context.l10n;
+    final today = ref.watch(todayProvider);
+    final name = from.ownerName.isEmpty ? l.familySomeone : from.ownerName;
+    final circle = from.circleName.isEmpty
+        ? l.familyCircleUnnamed
+        : from.circleName;
+    return Scaffold(
+      appBar: AppBar(title: Text(itemName(context, item))),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          ListTile(
+            key: const Key('family-from'),
+            leading: const Icon(Icons.family_restroom_outlined),
+            title: Text(l.familySharedBy(name, circle)),
+            subtitle: Text(l.familyReadOnly(name)),
+          ),
+          if (item.type == ItemType.payment)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: CardFace(item: item),
+            ),
+          if (item.code != null) _code(context, item),
+          if (item.expiryAt(today) == ExpiryStatus.soon ||
+              item.expiryAt(today) == ExpiryStatus.expired)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ExpiryBadge(item: item, today: today),
+              ),
+            ),
+          ..._detailRows(context, item, withCvv: false),
+          if (item.note.isNotEmpty)
+            ListTile(title: Text(l.note), subtitle: SelectableText(item.note)),
         ],
       ),
     );

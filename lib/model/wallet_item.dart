@@ -238,6 +238,7 @@ class WalletItem {
     this.scans = const [],
     this.code,
     this.remind = true,
+    this.familyCircle,
   });
 
   final String id;
@@ -266,6 +267,10 @@ class WalletItem {
 
   /// Whether to remind before it runs out (Settings, Reminders).
   final bool remind;
+
+  /// The ZT Family circle (by id) that sees a copy of it, or null. Its
+  /// folder can share it too (see [WalletFolder.familyCircle]).
+  final String? familyCircle;
 
   /// When a pass is for (a flight, a show), or null.
   DateTime? get happensAt =>
@@ -376,6 +381,7 @@ class WalletItem {
       ],
       code: ItemCode.fromJson(json['code']),
       remind: json['noRemind'] != true,
+      familyCircle: json['family'] as String?,
     );
   }
 
@@ -396,6 +402,7 @@ class WalletItem {
     if (scans.isNotEmpty) 'scans': [for (final s in scans) s.toJson()],
     if (code != null) 'code': code!.toJson(),
     if (!remind) 'noRemind': true,
+    if (familyCircle != null) 'family': familyCircle,
   };
 
   WalletItem copyWith({
@@ -409,6 +416,7 @@ class WalletItem {
     List<ItemScan>? scans,
     ItemCode? Function()? code,
     bool? remind,
+    String? Function()? familyCircle,
   }) => WalletItem(
     id: id,
     type: type,
@@ -423,12 +431,18 @@ class WalletItem {
     scans: scans ?? this.scans,
     code: code != null ? code() : this.code,
     remind: remind ?? this.remind,
+    familyCircle: familyCircle != null ? familyCircle() : this.familyCircle,
   );
 }
 
 /// A folder the user sorts items into: Personal, Family, Travel, Car.
 class WalletFolder {
-  const WalletFolder({required this.id, required this.name, this.order = 0});
+  const WalletFolder({
+    required this.id,
+    required this.name,
+    this.order = 0,
+    this.familyCircle,
+  });
 
   final String id;
   final String name;
@@ -436,17 +450,33 @@ class WalletFolder {
   /// Position among the folders; lower comes first.
   final int order;
 
+  /// The ZT Family circle that sees a copy of everything in it, or null.
+  final String? familyCircle;
+
   factory WalletFolder.fromJson(String id, Map<String, Object?> json) =>
       WalletFolder(
         id: id,
         name: json['name'] as String? ?? '',
         order: (json['order'] as num?)?.toInt() ?? 0,
+        familyCircle: json['family'] as String?,
       );
 
-  Map<String, Object?> toJson() => {'name': name, 'order': order};
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'order': order,
+    if (familyCircle != null) 'family': familyCircle,
+  };
 
-  WalletFolder copyWith({String? name, int? order}) =>
-      WalletFolder(id: id, name: name ?? this.name, order: order ?? this.order);
+  WalletFolder copyWith({
+    String? name,
+    int? order,
+    String? Function()? familyCircle,
+  }) => WalletFolder(
+    id: id,
+    name: name ?? this.name,
+    order: order ?? this.order,
+    familyCircle: familyCircle != null ? familyCircle() : this.familyCircle,
+  );
 }
 
 /// `YYYY-MM-DD` to a date, or null.

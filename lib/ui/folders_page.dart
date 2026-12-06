@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/wallet_family.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
+import '../model/family_share.dart';
 import '../model/wallet_item.dart';
 import 'common.dart';
+import 'family_ui.dart';
 
 /// Asks for a folder's name: a new one, or [rename] to change. Null when
 /// cancelled. A name another folder already has is refused.
@@ -129,9 +132,33 @@ class FoldersPage extends ConsumerWidget {
     await ref.read(walletRepositoryProvider).deleteFolder(folder.id);
   }
 
+  Future<void> _share(
+    BuildContext context,
+    WidgetRef ref,
+    List<FamilyCircle> circles,
+    WalletFolder folder,
+  ) async {
+    final l = context.l10n;
+    final picked = await pickFamilyCircle(
+      context,
+      circles: circles,
+      current: folder.familyCircle,
+      title: l.familyFolderShare,
+      body: l.familyFolderBody,
+    );
+    if (picked == null) return;
+    final circle = picked.isEmpty ? null : picked;
+    if (circle == folder.familyCircle) return;
+    await ref
+        .read(walletRepositoryProvider)
+        .saveFolder(folder.copyWith(familyCircle: () => circle));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final circles =
+        ref.watch(familyCirclesProvider).value ?? const <FamilyCircle>[];
     final folders = ref.watch(foldersProvider).value ?? const <WalletFolder>[];
     final items = ref.watch(itemsProvider).value ?? const <WalletItem>[];
     int count(WalletFolder f) => items.where((i) => i.folderId == f.id).length;
@@ -157,10 +184,26 @@ class FoldersPage extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    subtitle: Text(l.folderItems(count(f))),
+                    subtitle: Text(
+                      f.familyCircle == null
+                          ? l.folderItems(count(f))
+                          : '${l.folderItems(count(f))} · '
+                                '${l.familyShownIn(circleNameOf(l, circles, f.familyCircle!))}',
+                      key: Key('folder-subtitle-${f.id}'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        IconButton(
+                          key: Key('folder-family-${f.id}'),
+                          tooltip: l.familyFolderShare,
+                          isSelected: f.familyCircle != null,
+                          icon: const Icon(Icons.family_restroom_outlined),
+                          selectedIcon: const Icon(Icons.family_restroom),
+                          onPressed: () => _share(context, ref, circles, f),
+                        ),
                         IconButton(
                           key: Key('folder-rename-${f.id}'),
                           tooltip: l.renameFolder,

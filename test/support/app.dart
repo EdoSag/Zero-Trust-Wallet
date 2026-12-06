@@ -8,8 +8,10 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_wallet/app/wallet_config.dart';
 import 'package:zerotrust_wallet/data/card_codes.dart';
 import 'package:zerotrust_wallet/data/scan_store.dart';
+import 'package:zerotrust_wallet/data/wallet_family.dart';
 import 'package:zerotrust_wallet/data/wallet_store.dart';
 import 'package:zerotrust_wallet/l10n/l10n.dart';
+import 'package:zerotrust_wallet/model/family_share.dart';
 import 'package:zerotrust_wallet/model/wallet_item.dart';
 import 'package:zerotrust_wallet/model/item_code.dart';
 import 'package:zerotrust_wallet/platform/camera.dart';
@@ -281,14 +283,35 @@ late FakeTextReader textReader;
 late FakeFiles files;
 late NoReminders reminders;
 late MemoryCodeWidget codeWidget;
+late FakeFamilySync familySync;
+
+/// Writes down what would go to the family circles.
+class FakeFamilySync {
+  final calls = <List<({String id, String title, String? circle})>>[];
+
+  Future<void> call(
+    List<WalletItem> items,
+    List<WalletFolder> folders,
+    String Function(WalletItem) titleOf,
+  ) async {
+    final byId = {for (final f in folders) f.id: f};
+    calls.add([
+      for (final i in items)
+        (id: i.id, title: titleOf(i), circle: FamilyShare.circleOf(i, byId)),
+    ]);
+  }
+}
 
 Widget app(
   Widget home, {
   List<WalletItem> items = const [],
   List<WalletFolder> folders = const [],
   Map<String, String> cvv = const {},
+  List<FamilyCircle> circles = const [],
+  List<FamilyItem> familyItems = const [],
   Locale locale = ZtLanguages.english,
 }) {
+  familySync = FakeFamilySync();
   bridge = FakeBridge();
   reveal = FakeReveal();
   scanStore = MemoryScanStore();
@@ -310,6 +333,9 @@ Widget app(
       codeWidgetStoreProvider.overrideWithValue(codeWidget),
       revealCheckProvider.overrideWithValue(reveal.check),
       todayProvider.overrideWithValue(testToday),
+      familyCirclesProvider.overrideWith((ref) async => circles),
+      familyItemsProvider.overrideWith((ref) async => familyItems),
+      familySyncProvider.overrideWithValue(familySync.call),
       cardCodesProvider.overrideWith(
         (ref) => codes = MemoryCardCodes(ref)..codes.addAll(cvv),
       ),
