@@ -11,9 +11,12 @@ import 'package:zerotrust_wallet/data/scan_store.dart';
 import 'package:zerotrust_wallet/data/wallet_store.dart';
 import 'package:zerotrust_wallet/l10n/l10n.dart';
 import 'package:zerotrust_wallet/model/wallet_item.dart';
+import 'package:zerotrust_wallet/model/item_code.dart';
 import 'package:zerotrust_wallet/platform/camera.dart';
+import 'package:zerotrust_wallet/platform/code_widget.dart';
 import 'package:zerotrust_wallet/platform/device_bridge.dart';
 import 'package:zerotrust_wallet/platform/files.dart';
+import 'package:zerotrust_wallet/platform/reminders.dart';
 import 'package:zerotrust_wallet/platform/reveal_gate.dart';
 import 'package:zerotrust_wallet/platform/text_reader.dart';
 
@@ -121,6 +124,55 @@ class FakeBridge implements DeviceBridge {
   @override
   Future<List<Uint8List>> renderPdf(Uint8List pdf, {int maxPages = 20}) async =>
       pdfPages.take(maxPages).toList();
+
+  final calendar = <Map<String, Object?>>[];
+  bool calendarTakes = true;
+  Uint8List? incoming;
+  int widgetRefreshes = 0;
+
+  @override
+  Future<bool> addToCalendar({
+    required String title,
+    required DateTime start,
+    required DateTime end,
+    bool allDay = false,
+    String? location,
+  }) async {
+    calendar.add({
+      'title': title,
+      'start': start,
+      'end': end,
+      'allDay': allDay,
+      'location': location,
+    });
+    return calendarTakes;
+  }
+
+  @override
+  Future<Uint8List?> takeIncomingFile() async {
+    final out = incoming;
+    incoming = null;
+    return out;
+  }
+
+  @override
+  Future<void> refreshWidget() async => widgetRefreshes++;
+}
+
+/// The home screen widget's picture, in memory.
+class MemoryCodeWidget implements CodeWidgetStore {
+  (String, ItemCode)? shown;
+  int clears = 0;
+
+  @override
+  Future<void> show({required String title, required ItemCode code}) async =>
+      shown = (title, code);
+
+  @override
+  Future<void> clear() async {
+    shown = null;
+    clears++;
+  }
 }
 
 /// Scans in memory, in place of the encrypted attachments.
@@ -227,6 +279,8 @@ late MemoryScanStore scanStore;
 late FakePictures pictures;
 late FakeTextReader textReader;
 late FakeFiles files;
+late NoReminders reminders;
+late MemoryCodeWidget codeWidget;
 
 Widget app(
   Widget home, {
@@ -241,6 +295,8 @@ Widget app(
   pictures = FakePictures();
   textReader = FakeTextReader();
   files = FakeFiles();
+  reminders = NoReminders();
+  codeWidget = MemoryCodeWidget();
   return ProviderScope(
     overrides: [
       ztAppConfigProvider.overrideWithValue(walletAppConfig),
@@ -250,6 +306,8 @@ Widget app(
       scanStoreProvider.overrideWithValue(scanStore),
       picturesProvider.overrideWithValue(pictures),
       textReaderProvider.overrideWithValue(textReader),
+      remindersProvider.overrideWithValue(reminders),
+      codeWidgetStoreProvider.overrideWithValue(codeWidget),
       revealCheckProvider.overrideWithValue(reveal.check),
       todayProvider.overrideWithValue(testToday),
       cardCodesProvider.overrideWith(

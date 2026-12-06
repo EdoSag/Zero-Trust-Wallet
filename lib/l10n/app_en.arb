@@ -266,5 +266,69 @@
   "codeFromPictureHint": "A screenshot or photo of a QR code",
   "codeNotFound": "No QR code was found in that picture.",
   "codeCannotDraw": "This code can't be drawn. Check its value.",
-  "codeTapToShow": "Tap to show it full screen for the scanner"
+  "codeTapToShow": "Tap to show it full screen for the scanner",
+  "remindBeforeExpiry": "Remind me before it expires",
+  "remindBeforeExpiryHint": "How many days before is set in Settings",
+  "pickDateTime": "Pick a day and time",
+  "importPass": "Import a pass (.pkpass)",
+  "importPassHint": "A boarding pass, ticket or store card file",
+  "passNotReadable": "That file isn't a pass that can be read.",
+  "reminderNamed": "{days, plural, =1{Expires tomorrow, {date}.} other{Expires in {days} days, on {date}.}}",
+  "@reminderNamed": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderHidden": "{days, plural, =1{Something in your wallet expires tomorrow.} other{Something in your wallet expires in {days} days.}}",
+  "@reminderHidden": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersChannel": "Expiry reminders",
+  "settingReminders": "Expiry reminders",
+  "settingRemindersOff": "Off",
+  "reminderDaysSummary": "{days} days before",
+  "@reminderDaysSummary": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDaysTitle": "Remind me",
+  "reminderDaysChoice": "{days, plural, =1{1 day before} other{{days} days before}}",
+  "@reminderDaysChoice": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingReminderNames": "Show names in reminders",
+  "settingReminderNamesHint": "Off: \"Something in your wallet expires in 30 days\", so the lock screen doesn't say what you carry.",
+  "settingWidget": "Show details on the home screen",
+  "settingWidgetHint": "Off: the widget shows a lock. On: the name and barcode of the membership card you pick are stored unencrypted on this phone for the home screen.",
+  "addToCalendar": "Add to calendar",
+  "calendarExpires": "{name} expires",
+  "@calendarExpires": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noCalendarApp": "No calendar app on this phone took the event.",
+  "widgetShow": "Show on the home screen",
+  "widgetRemove": "Remove from the home screen",
+  "widgetConfirmTitle": "Show this card on the home screen?",
+  "widgetConfirmBody": "Its name and barcode are stored unencrypted on this phone, so the home screen can show them while the wallet is locked. Then add the \"Membership card\" widget from your home screen's widget list.",
+  "widgetShown": "It's on the home screen widget now."
 }

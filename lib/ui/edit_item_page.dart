@@ -21,12 +21,21 @@ import 'scan_pages.dart';
 
 /// Adds a card or document of [type], or edits [item].
 class EditItemPage extends ConsumerStatefulWidget {
-  const EditItemPage({super.key, required this.type, this.item, this.folderId});
+  const EditItemPage({
+    super.key,
+    required this.type,
+    this.item,
+    this.folderId,
+    this.draft,
+  });
 
   final ItemType type;
 
   /// Null to add a new one.
   final WalletItem? item;
+
+  /// A new item filled in already (an imported pass), to check and save.
+  final WalletItem? draft;
 
   /// The folder a new item goes in (the one picked in the list).
   final String? folderId;
@@ -52,38 +61,39 @@ class _CustomDraft {
 }
 
 class _EditItemPageState extends ConsumerState<EditItemPage> {
+  WalletItem? get _source => widget.item ?? widget.draft;
   final _form = GlobalKey<FormState>();
-  late final _title = TextEditingController(text: widget.item?.title ?? '');
-  late final _note = TextEditingController(text: widget.item?.note ?? '');
+  late final _title = TextEditingController(text: _source?.title ?? '');
+  late final _note = TextEditingController(text: _source?.note ?? '');
   late final _cvv = TextEditingController();
   late final Map<WalletField, TextEditingController> _fields = {
     for (final f in widget.type.fields)
       if (f.input != FieldInput.choice)
-        f: TextEditingController(text: widget.item?.field(f) ?? ''),
+        f: TextEditingController(text: _source?.field(f) ?? ''),
   };
   late final Map<WalletField, String?> _choices = {
     for (final f in widget.type.fields)
       if (f.input == FieldInput.choice)
-        f: (widget.item?.field(f) ?? '').isEmpty ? null : widget.item!.field(f),
+        f: (_source?.field(f) ?? '').isEmpty ? null : _source!.field(f),
   };
   late final List<_CustomDraft> _custom = [
-    for (final c in widget.item?.custom ?? const <CustomField>[])
-      _CustomDraft(c),
+    for (final c in _source?.custom ?? const <CustomField>[]) _CustomDraft(c),
   ];
-  late String? _folderId = widget.item?.folderId ?? widget.folderId;
+  late String? _folderId = _source?.folderId ?? widget.folderId;
   bool _hasCvv = false;
   bool _forgetCvv = false;
   bool _saving = false;
   bool _numberLooksWrong = false;
 
-  late final List<ItemScan> _scans = [...?widget.item?.scans];
+  late final List<ItemScan> _scans = [...?_source?.scans];
 
   /// Scans stored while this form was open: deleted again if it is left
   /// without saving.
   final _added = <ItemScan>[];
   bool _saved = false;
   bool _reading = false;
-  late ItemCode? _code = widget.item?.code;
+  late ItemCode? _code = _source?.code;
+  late bool _remind = _source?.remind ?? true;
 
   // Read when the form opens: a ref cannot be used once it has closed.
   late final ScanStore _scanStore;
@@ -141,6 +151,31 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     if (picked != null) setState(() => controller.text = formatDate(picked));
   }
 
+  Future<void> _pickDateTime(WalletField f) async {
+    final controller = _fields[f]!;
+    final now = DateTime.now();
+    final current = parseDateTime(controller.text);
+    final day = await showDatePicker(
+      context: context,
+      initialDate: current ?? now,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: current == null
+          ? const TimeOfDay(hour: 9, minute: 0)
+          : TimeOfDay.fromDateTime(current),
+    );
+    if (time == null) return;
+    setState(
+      () => controller.text = formatDateTime(
+        DateTime(day.year, day.month, day.day, time.hour, time.minute),
+      ),
+    );
+  }
+
   Future<void> _save() async {
     if (_saving || !(_form.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
@@ -171,6 +206,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     final old = widget.item;
     final item =
         (old ??
+                widget.draft ??
                 WalletItem(
                   id: WalletRepository.newId(),
                   type: widget.type,
@@ -184,6 +220,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
               folderId: () => _folderId,
               scans: [..._scans],
               code: () => _canHaveCode ? _code : null,
+              remind: _remind,
             );
     try {
       await repo.save(item);
@@ -501,6 +538,17 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(labelText: l.note),
       ),
+      if (widget.type.fields.contains(WalletField.expiryDate) ||
+          widget.type.fields.contains(WalletField.cardExpiry))
+        SwitchListTile(
+          key: const Key('field-remind'),
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.notifications_outlined),
+          title: Text(l.remindBeforeExpiry),
+          subtitle: Text(l.remindBeforeExpiryHint),
+          value: _remind,
+          onChanged: (v) => setState(() => _remind = v),
+        ),
       if (folders.isNotEmpty)
         DropdownButtonFormField<String?>(
           key: const Key('field-folder'),
@@ -568,15 +616,24 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       );
     }
     final controller = _fields[f]!;
-    if (f.input == FieldInput.date) {
-      return TextFormField(
+    if (f.input == FieldInput.date || f.input == FieldInput.dateTime) {
+      final dateTime = f.input == FieldInput.dateTime;
+      final parsed = dateTime ? parseDateTime(controller.text) : null;
+      final input = TextFormField(
         key: Key('field-${f.name}'),
-        controller: controller,
+        // The stored form (2027-03-01T14:05) is shown in the reader's
+        // language; free text from older items stays as it was typed.
+        controller: dateTime ? null : controller,
+        initialValue: dateTime
+            ? (parsed == null || !controller.text.contains('T')
+                  ? controller.text
+                  : showDateTime(context, parsed))
+            : null,
         readOnly: true,
-        onTap: () => _pickDate(f),
+        onTap: () => dateTime ? _pickDateTime(f) : _pickDate(f),
         decoration: InputDecoration(
           labelText: label,
-          hintText: l.pickDate,
+          hintText: dateTime ? l.pickDateTime : l.pickDate,
           suffixIcon: controller.text.isEmpty
               ? const Icon(Icons.event_outlined)
               : IconButton(
@@ -586,6 +643,11 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
                 ),
         ),
       );
+      // Rebuilt when the value changes: a date-time field shows a text of
+      // its own, not the controller's.
+      return dateTime
+          ? KeyedSubtree(key: ValueKey('when-${controller.text}'), child: input)
+          : input;
     }
     final numeric =
         f.input == FieldInput.cardNumber || f.input == FieldInput.number;

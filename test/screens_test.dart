@@ -385,6 +385,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('After 60 seconds'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('setting-clipboard')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('setting-clipboard')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('clipboard-30')));

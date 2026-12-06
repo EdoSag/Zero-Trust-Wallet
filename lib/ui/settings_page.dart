@@ -7,6 +7,9 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import '../app/wallet_settings.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
+import '../platform/code_widget.dart';
+import '../platform/reminders.dart';
+import 'common.dart';
 import 'folders_page.dart';
 import 'trash_page.dart';
 
@@ -18,7 +21,13 @@ class WalletSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ZtSettingsPage(
       showSyncStatus: true,
-      onSignedOut: () => Navigator.of(context).popUntil((r) => r.isFirst),
+      onSignedOut: () {
+        // Nothing of this account stays outside the app: no reminders, no
+        // card on the home screen.
+        ref.read(remindersProvider).cancelAll().ignore();
+        ref.read(codeWidgetStoreProvider).clear().ignore();
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      },
       onOpenUrl: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
       privacyPolicyUrl: Uri.parse('https://zerotrust.bz/privacy'),
       termsUrl: Uri.parse('https://zerotrust.bz/terms'),
@@ -38,7 +47,8 @@ class WalletSettingsPage extends ConsumerWidget {
   }
 }
 
-/// The Wallet's own rows: clear the clipboard, folders, trash.
+/// The Wallet's own rows: reminders, the home screen widget, clear the
+/// clipboard, folders, trash.
 class WalletSettingsRows extends ConsumerWidget {
   const WalletSettingsRows({super.key});
 
@@ -71,15 +81,77 @@ class WalletSettingsRows extends ConsumerWidget {
     }
   }
 
+  Future<void> _pickDays(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final picked = await showDialog<List<int>>(
+      context: context,
+      builder: (_) =>
+          _DaysDialog(current: ref.read(walletSettingsProvider).reminderDays),
+    );
+    if (picked != null) {
+      await ref.read(walletSettingsProvider.notifier).setReminderDays(picked);
+    }
+    // Nothing picked is the same as off.
+    if (picked != null && picked.isEmpty && context.mounted) {
+      await ref.read(walletSettingsProvider.notifier).setReminders(false);
+      await ref
+          .read(walletSettingsProvider.notifier)
+          .setReminderDays(WalletSettings.defaultReminderDays);
+      if (context.mounted) showSnack(context, l.settingRemindersOff);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final settings = ref.watch(walletSettingsProvider);
+    final controller = ref.read(walletSettingsProvider.notifier);
     final trashed = ref.watch(trashedItemsProvider).length;
     final folders = ref.watch(foldersProvider).value?.length ?? 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        SwitchListTile(
+          key: const Key('setting-reminders'),
+          secondary: const Icon(Icons.notifications_outlined),
+          title: Text(l.settingReminders),
+          subtitle: Text(
+            settings.reminders
+                ? l.reminderDaysSummary(
+                    listDays(context, settings.reminderDays),
+                  )
+                : l.settingRemindersOff,
+          ),
+          value: settings.reminders,
+          onChanged: controller.setReminders,
+        ),
+        if (settings.reminders) ...[
+          ListTile(
+            key: const Key('setting-reminder-days'),
+            leading: const SizedBox(width: 24),
+            title: Text(l.reminderDaysTitle),
+            subtitle: Text(
+              l.reminderDaysSummary(listDays(context, settings.reminderDays)),
+            ),
+            onTap: () => _pickDays(context, ref),
+          ),
+          SwitchListTile(
+            key: const Key('setting-reminder-names'),
+            secondary: const SizedBox(width: 24),
+            title: Text(l.settingReminderNames),
+            subtitle: Text(l.settingReminderNamesHint),
+            value: settings.namesInReminders,
+            onChanged: controller.setNamesInReminders,
+          ),
+        ],
+        SwitchListTile(
+          key: const Key('setting-widget'),
+          secondary: const Icon(Icons.widgets_outlined),
+          title: Text(l.settingWidget),
+          subtitle: Text(l.settingWidgetHint),
+          value: settings.widgetDetails,
+          onChanged: controller.setWidgetDetails,
+        ),
         ListTile(
           key: const Key('setting-clipboard'),
           leading: const Icon(Icons.content_paste_off_outlined),
@@ -110,6 +182,63 @@ class WalletSettingsRows extends ConsumerWidget {
           onTap: () => Navigator.of(
             context,
           ).push(MaterialPageRoute<void>(builder: (_) => const TrashPage())),
+        ),
+      ],
+    );
+  }
+}
+
+/// "90, 30 and 7" in the reader's language.
+String listDays(BuildContext context, List<int> days) {
+  final parts = [for (final d in days) '$d'];
+  if (parts.length <= 1) return parts.join();
+  final and = Localizations.localeOf(context).languageCode == 'he'
+      ? ' ו-'
+      : ' and ';
+  return '${parts.sublist(0, parts.length - 1).join(', ')}$and${parts.last}';
+}
+
+class _DaysDialog extends StatefulWidget {
+  const _DaysDialog({required this.current});
+  final List<int> current;
+
+  @override
+  State<_DaysDialog> createState() => _DaysDialogState();
+}
+
+class _DaysDialogState extends State<_DaysDialog> {
+  late final _days = {...widget.current};
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(l.reminderDaysTitle),
+      contentPadding: const EdgeInsets.only(top: 12),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final d in WalletSettings.reminderDayChoices)
+              CheckboxListTile(
+                key: Key('days-$d'),
+                value: _days.contains(d),
+                title: Text(l.reminderDaysChoice(d)),
+                onChanged: (v) =>
+                    setState(() => v == true ? _days.add(d) : _days.remove(d)),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        TextButton(
+          key: const Key('days-save'),
+          onPressed: () => Navigator.pop(context, _days.toList()),
+          child: Text(l.save),
         ),
       ],
     );

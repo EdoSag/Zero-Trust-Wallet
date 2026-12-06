@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../app/wallet_chores.dart';
 import '../data/card_codes.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
@@ -8,6 +9,7 @@ import '../model/wallet_item.dart';
 import 'common.dart';
 import 'edit_item_page.dart';
 import 'item_page.dart';
+import 'pass_import.dart';
 import 'settings_page.dart';
 
 /// The wallet: every card and document, grouped by type, with search and
@@ -54,8 +56,13 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> _add() async {
-    final type = await pickItemType(context);
+    final type = await pickItemType(context, offerPass: true);
     if (type == null || !mounted) return;
+    if (type == pickPass) {
+      await importPass(context, ref, folderId: _folderId);
+      return;
+    }
+    if (type is! ItemType) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => EditItemPage(type: type, folderId: _folderId),
@@ -72,97 +79,102 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (_folderId != null && !folders.any((f) => f.id == _folderId)) {
       _folderId = null;
     }
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.appTitle),
-        actions: [
-          IconButton(
-            key: const Key('open-settings'),
-            tooltip: l.settings,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const WalletSettingsPage(),
-              ),
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('add-item'),
-        onPressed: _add,
-        icon: const Icon(Icons.add),
-        label: Text(l.add),
-      ),
-      body: items.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(l.couldNotOpen)),
-        data: (all) {
-          if (all.isEmpty) return _Empty();
-          final shown = [
-            for (final i in all)
-              if ((_folderId == null || i.folderId == _folderId) &&
-                  i.matches(_query.trim().toLowerCase()))
-                i,
-          ];
-          return CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                  child: SearchBar(
-                    key: const Key('search'),
-                    controller: _search,
-                    hintText: l.searchHint,
-                    leading: const Icon(Icons.search),
-                    elevation: const WidgetStatePropertyAll(0),
-                    onChanged: (v) => setState(() => _query = v),
-                    trailing: [
-                      if (_query.isNotEmpty)
-                        IconButton(
-                          tooltip: l.clearSearch,
-                          icon: const Icon(Icons.close),
-                          onPressed: () => setState(() {
-                            _search.clear();
-                            _query = '';
-                          }),
-                        ),
-                    ],
-                  ),
+    return WalletChores(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l.appTitle),
+          actions: [
+            IconButton(
+              key: const Key('open-settings'),
+              tooltip: l.settings,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const WalletSettingsPage(),
                 ),
               ),
-              if (folders.isNotEmpty)
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          key: const Key('add-item'),
+          onPressed: _add,
+          icon: const Icon(Icons.add),
+          label: Text(l.add),
+        ),
+        body: items.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text(l.couldNotOpen)),
+          data: (all) {
+            if (all.isEmpty) return _Empty();
+            final shown = [
+              for (final i in all)
+                if ((_folderId == null || i.folderId == _folderId) &&
+                    i.matches(_query.trim().toLowerCase()))
+                  i,
+            ];
+            return CustomScrollView(
+              slivers: [
                 SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 48,
-                    child: ListView(
-                      key: const Key('folder-chips'),
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      children: [
-                        _chip(l.allItems, null),
-                        for (final f in folders) _chip(f.name, f.id),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: SearchBar(
+                      key: const Key('search'),
+                      controller: _search,
+                      hintText: l.searchHint,
+                      leading: const Icon(Icons.search),
+                      elevation: const WidgetStatePropertyAll(0),
+                      onChanged: (v) => setState(() => _query = v),
+                      trailing: [
+                        if (_query.isNotEmpty)
+                          IconButton(
+                            tooltip: l.clearSearch,
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(() {
+                              _search.clear();
+                              _query = '';
+                            }),
+                          ),
                       ],
                     ),
                   ),
                 ),
-              if (shown.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(l.nothingFound, textAlign: TextAlign.center),
+                if (folders.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 48,
+                      child: ListView(
+                        key: const Key('folder-chips'),
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        children: [
+                          _chip(l.allItems, null),
+                          for (final f in folders) _chip(f.name, f.id),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              for (final type in ItemType.values)
-                ..._section(context, type, shown, today),
-              // Room for the add button over the last item.
-              const SliverToBoxAdapter(child: SizedBox(height: 88)),
-            ],
-          );
-        },
+                if (shown.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          l.nothingFound,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                for (final type in ItemType.values)
+                  ..._section(context, type, shown, today),
+                // Room for the add button over the last item.
+                const SliverToBoxAdapter(child: SizedBox(height: 88)),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -296,9 +308,14 @@ class _Empty extends StatelessWidget {
 }
 
 /// The sheet that asks what to add.
-Future<ItemType?> pickItemType(BuildContext context) {
+/// What [pickItemType] gives for "Import a pass".
+const pickPass = 'pkpass';
+
+/// Asks what to add: one of the types, or ([offerPass]) a pass file, which
+/// gives [pickPass].
+Future<Object?> pickItemType(BuildContext context, {bool offerPass = false}) {
   final l = context.l10n;
-  return showModalBottomSheet<ItemType>(
+  return showModalBottomSheet<Object>(
     context: context,
     // Six rows overflow a small phone without it.
     isScrollControlled: true,
@@ -324,6 +341,16 @@ Future<ItemType?> pickItemType(BuildContext context) {
                 subtitle: Text(typeHint(l, type)),
                 onTap: () => Navigator.pop(ctx, type),
               ),
+            if (offerPass) ...[
+              const Divider(),
+              ListTile(
+                key: const Key('add-pkpass'),
+                leading: const Icon(Icons.file_open_outlined),
+                title: Text(l.importPass),
+                subtitle: Text(l.importPassHint),
+                onTap: () => Navigator.pop(ctx, pickPass),
+              ),
+            ],
             const SizedBox(height: 8),
           ],
         ),

@@ -116,6 +116,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text('הוספת סריקה'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const Key('code-section')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -132,7 +133,6 @@ void main() {
         Directionality.of(tester.element(find.byKey(const Key('code-value')))),
         TextDirection.ltr,
       );
-      expect(find.text('הוספת סריקה'), findsOneWidget);
     },
   );
 }

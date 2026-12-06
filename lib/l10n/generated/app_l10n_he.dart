@@ -611,4 +611,114 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get codeTapToShow => 'הקישו כדי להציג במסך מלא לסורק';
+
+  @override
+  String get remindBeforeExpiry => 'תזכורת לפני שפג התוקף';
+
+  @override
+  String get remindBeforeExpiryHint => 'כמה ימים לפני, נקבע בהגדרות';
+
+  @override
+  String get pickDateTime => 'בחירת יום ושעה';
+
+  @override
+  String get importPass => 'ייבוא כרטיס (.pkpass)';
+
+  @override
+  String get importPassHint =>
+      'כרטיס עלייה למטוס, כרטיס כניסה או כרטיס מועדון בקובץ';
+
+  @override
+  String get passNotReadable => 'הקובץ הזה אינו כרטיס שאפשר לקרוא.';
+
+  @override
+  String reminderNamed(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'יפוג בעוד $days ימים, ב-$date.',
+      one: 'יפוג מחר, $date.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderHidden(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'משהו בארנק שלך יפוג בעוד $days ימים.',
+      one: 'משהו בארנק שלך יפוג מחר.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersChannel => 'תזכורות תוקף';
+
+  @override
+  String get settingReminders => 'תזכורות תוקף';
+
+  @override
+  String get settingRemindersOff => 'כבוי';
+
+  @override
+  String reminderDaysSummary(String days) {
+    return '$days ימים לפני';
+  }
+
+  @override
+  String get reminderDaysTitle => 'להזכיר לי';
+
+  @override
+  String reminderDaysChoice(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days ימים לפני',
+      one: 'יום אחד לפני',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingReminderNames => 'הצגת שמות בתזכורות';
+
+  @override
+  String get settingReminderNamesHint =>
+      'כבוי: \"משהו בארנק שלך יפוג בעוד 30 ימים\", כך שמסך הנעילה לא מגלה מה יש לך.';
+
+  @override
+  String get settingWidget => 'הצגת פרטים במסך הבית';
+
+  @override
+  String get settingWidgetHint =>
+      'כבוי: הווידג\'ט מציג מנעול. מופעל: השם והברקוד של כרטיס המועדון שבחרת נשמרים בטלפון הזה ללא הצפנה, בשביל מסך הבית.';
+
+  @override
+  String get addToCalendar => 'הוספה ליומן';
+
+  @override
+  String calendarExpires(String name) {
+    return '$name: פג תוקף';
+  }
+
+  @override
+  String get noCalendarApp => 'אף אפליקציית יומן בטלפון לא קיבלה את האירוע.';
+
+  @override
+  String get widgetShow => 'הצגה במסך הבית';
+
+  @override
+  String get widgetRemove => 'הסרה ממסך הבית';
+
+  @override
+  String get widgetConfirmTitle => 'להציג את הכרטיס במסך הבית?';
+
+  @override
+  String get widgetConfirmBody =>
+      'השם והברקוד שלו נשמרים בטלפון הזה ללא הצפנה, כדי שמסך הבית יוכל להציג אותם גם כשהארנק נעול. אחר כך הוסיפו את הווידג\'ט \"כרטיס מועדון\" מרשימת הווידג\'טים של מסך הבית.';
+
+  @override
+  String get widgetShown => 'הכרטיס מוצג עכשיו בווידג\'ט במסך הבית.';
 }

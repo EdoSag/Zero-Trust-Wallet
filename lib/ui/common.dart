@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/wallet_settings.dart';
@@ -167,8 +168,20 @@ String choiceLabel(AppL10n l, String value) => switch (value) {
 };
 
 /// A date as the reader's language writes it: 1 Mar 2027.
-String showDate(BuildContext context, DateTime date) =>
-    MaterialLocalizations.of(context).formatMediumDate(date);
+/// With the year: a passport's dates are years apart.
+String showDate(BuildContext context, DateTime date) => DateFormat.yMMMd(
+  Localizations.localeOf(context).toLanguageTag(),
+).format(date);
+
+/// A day and time as the reader's language writes them: 1 Mar 2027, 14:05.
+String showDateTime(BuildContext context, DateTime t) {
+  final m = MaterialLocalizations.of(context);
+  final time = m.formatTimeOfDay(
+    TimeOfDay.fromDateTime(t),
+    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+  );
+  return '${showDate(context, t)}, $time';
+}
 
 /// The value of [f] as shown on the item page (dates and choices in the
 /// reader's language).
@@ -179,6 +192,12 @@ String showValue(BuildContext context, WalletItem item, WalletField f) {
     case FieldInput.date:
       final d = parseDate(raw);
       return d == null ? raw : showDate(context, d);
+    case FieldInput.dateTime:
+      final t = parseDateTime(raw);
+      if (t == null) return raw;
+      return raw.contains('T')
+          ? showDateTime(context, t)
+          : showDate(context, t);
     case FieldInput.choice:
       return choiceLabel(context.l10n, raw);
     case FieldInput.cardNumber:
@@ -214,7 +233,7 @@ String itemSubtitle(BuildContext context, WalletItem item) {
     case ItemType.pass:
       return [
         if (item.field(WalletField.when).isNotEmpty)
-          item.field(WalletField.when),
+          showValue(context, item, WalletField.when),
         if (item.field(WalletField.reference).isNotEmpty)
           item.field(WalletField.reference),
       ].join(' · ');

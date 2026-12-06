@@ -47,6 +47,26 @@ Wallet's own app key); folders are kind `folder`. No database change.
   black on white; a tap shows it full screen at full brightness for the
   till. A barcode's number fills an empty member number.
 
+## Reminders, passes, calendar and the widget
+
+- **Expiry reminders** 90, 30 and 7 days before (Settings: any of 90, 60,
+  30, 14, 7 and 1, or off; each item can opt out), at 09:00, set on the
+  phone with `flutter_local_notifications` (no push service). By default a
+  reminder says "Something in your wallet expires in 30 days"; names show
+  only with "Show names in reminders" on. Notification permission is asked
+  the first time there is something to remind of. Sign-out cancels them.
+- **Passes (`.pkpass`)**: from Add > Import a pass, or "Open with" / "Share
+  to" ZT Wallet. Boarding passes, event tickets, coupons and store cards
+  become tickets or membership cards with their time, route, seat, booking
+  reference, barcode and other fields (translations used). The form opens
+  filled in; nothing is saved until Save. No live updates.
+- **Add to calendar** (item menu): an all-day "Passport expires" event, or a
+  pass at its time and place, handed to the phone's calendar app to save.
+- **Membership card widget**: one chosen card's barcode on the home screen.
+  The picture and name are written unencrypted to the app's files only
+  after the person confirms, and while "Show details on the home screen" is
+  on; removed when it is turned off, the card goes, or on sign-out.
+
 ## Private by default
 
 - **Masked numbers:** card, document and policy numbers (and custom fields

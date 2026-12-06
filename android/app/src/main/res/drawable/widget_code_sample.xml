@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A made-up barcode for the widget preview. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="40dp"
+    android:viewportWidth="60"
+    android:viewportHeight="20">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M2,0h1v20h-1zM4,0h2v20h-2zM7,0h1v20h-1zM10,0h3v20h-3zM14,0h1v20h-1zM16,0h1v20h-1zM19,0h2v20h-2zM23,0h1v20h-1zM25,0h3v20h-3zM29,0h1v20h-1zM32,0h1v20h-1zM34,0h2v20h-2zM38,0h1v20h-1zM40,0h3v20h-3zM44,0h1v20h-1zM47,0h2v20h-2zM50,0h1v20h-1zM53,0h1v20h-1zM55,0h2v20h-2zM58,0h1v20h-1z" />
+</vector>

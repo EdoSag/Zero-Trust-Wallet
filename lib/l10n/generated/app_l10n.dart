@@ -1152,6 +1152,162 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Tap to show it full screen for the scanner'**
   String get codeTapToShow;
+
+  /// No description provided for @remindBeforeExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before it expires'**
+  String get remindBeforeExpiry;
+
+  /// No description provided for @remindBeforeExpiryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days before is set in Settings'**
+  String get remindBeforeExpiryHint;
+
+  /// No description provided for @pickDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day and time'**
+  String get pickDateTime;
+
+  /// No description provided for @importPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a pass (.pkpass)'**
+  String get importPass;
+
+  /// No description provided for @importPassHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A boarding pass, ticket or store card file'**
+  String get importPassHint;
+
+  /// No description provided for @passNotReadable.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn\'t a pass that can be read.'**
+  String get passNotReadable;
+
+  /// No description provided for @reminderNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Expires tomorrow, {date}.} other{Expires in {days} days, on {date}.}}'**
+  String reminderNamed(int days, String date);
+
+  /// No description provided for @reminderHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Something in your wallet expires tomorrow.} other{Something in your wallet expires in {days} days.}}'**
+  String reminderHidden(int days);
+
+  /// No description provided for @remindersChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry reminders'**
+  String get remindersChannel;
+
+  /// No description provided for @settingReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry reminders'**
+  String get settingReminders;
+
+  /// No description provided for @settingRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingRemindersOff;
+
+  /// No description provided for @reminderDaysSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days before'**
+  String reminderDaysSummary(String days);
+
+  /// No description provided for @reminderDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get reminderDaysTitle;
+
+  /// No description provided for @reminderDaysChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day before} other{{days} days before}}'**
+  String reminderDaysChoice(int days);
+
+  /// No description provided for @settingReminderNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Show names in reminders'**
+  String get settingReminderNames;
+
+  /// No description provided for @settingReminderNamesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: \"Something in your wallet expires in 30 days\", so the lock screen doesn\'t say what you carry.'**
+  String get settingReminderNamesHint;
+
+  /// No description provided for @settingWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Show details on the home screen'**
+  String get settingWidget;
+
+  /// No description provided for @settingWidgetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the widget shows a lock. On: the name and barcode of the membership card you pick are stored unencrypted on this phone for the home screen.'**
+  String get settingWidgetHint;
+
+  /// No description provided for @addToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get addToCalendar;
+
+  /// No description provided for @calendarExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} expires'**
+  String calendarExpires(String name);
+
+  /// No description provided for @noCalendarApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No calendar app on this phone took the event.'**
+  String get noCalendarApp;
+
+  /// No description provided for @widgetShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on the home screen'**
+  String get widgetShow;
+
+  /// No description provided for @widgetRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the home screen'**
+  String get widgetRemove;
+
+  /// No description provided for @widgetConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this card on the home screen?'**
+  String get widgetConfirmTitle;
+
+  /// No description provided for @widgetConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its name and barcode are stored unencrypted on this phone, so the home screen can show them while the wallet is locked. Then add the \"Membership card\" widget from your home screen\'s widget list.'**
+  String get widgetConfirmBody;
+
+  /// No description provided for @widgetShown.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s on the home screen widget now.'**
+  String get widgetShown;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

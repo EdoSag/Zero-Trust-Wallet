@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_code_name">כרטיס מועדון</string>
+    <string name="widget_code_description">הברקוד של כרטיס מועדון אחד, מוכן לקופה</string>
+    <string name="widget_code_empty">פתחו את ZT Wallet, בחרו כרטיס מועדון ובחרו \"הצגה במסך הבית\"</string>
+    <string name="widget_code_sample_title">סופר-פארם</string>
+</resources>
