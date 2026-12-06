@@ -64,8 +64,12 @@ class MemoryRepository extends WalletRepository {
   @override
   Future<List<WalletFolder>> allFolders() async => folders;
 
+  /// When set, saves wait for it (a slow store).
+  Completer<void>? holdSaves;
+
   @override
   Future<void> save(WalletItem item) async {
+    await holdSaves?.future;
     _items[item.id] = item;
     _changes.add(null);
   }
