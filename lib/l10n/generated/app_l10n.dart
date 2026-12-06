@@ -1422,6 +1422,60 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'OK'**
   String get ok;
+
+  /// No description provided for @pickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert into ZT Keyboard'**
+  String get pickTitle;
+
+  /// No description provided for @pickFillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill a card in ZT Browser'**
+  String get pickFillTitle;
+
+  /// No description provided for @pickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the detail you tap goes to the keyboard, typed in the field you came from.'**
+  String get pickHint;
+
+  /// No description provided for @pickCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a card. Only this goes to the keyboard: {detail}.'**
+  String pickCardHint(String detail);
+
+  /// No description provided for @pickFillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a card. Its number, expiry and name go to ZT Browser for this form, and the security code when it is kept on this phone.'**
+  String get pickFillHint;
+
+  /// No description provided for @pickNoCards.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment cards in the wallet yet.'**
+  String get pickNoCards;
+
+  /// No description provided for @pickNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the wallet yet.'**
+  String get pickNothing;
+
+  /// No description provided for @pickMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'That card doesn\'t have this detail saved.'**
+  String get pickMissing;
+
+  /// No description provided for @pickNoDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to insert from this item.'**
+  String get pickNoDetails;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

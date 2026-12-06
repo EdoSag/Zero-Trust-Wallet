@@ -11,6 +11,7 @@ import 'package:zerotrust_wallet/data/scan_store.dart';
 import 'package:zerotrust_wallet/data/wallet_family.dart';
 import 'package:zerotrust_wallet/data/wallet_store.dart';
 import 'package:zerotrust_wallet/l10n/l10n.dart';
+import 'package:zerotrust_wallet/model/card_fill.dart';
 import 'package:zerotrust_wallet/model/family_share.dart';
 import 'package:zerotrust_wallet/model/wallet_item.dart';
 import 'package:zerotrust_wallet/model/item_code.dart';
@@ -159,6 +160,19 @@ class FakeBridge implements DeviceBridge {
 
   @override
   Future<void> refreshWidget() async => widgetRefreshes++;
+
+  /// What a keyboard or browser asks for; null: a normal start.
+  PickRequest? pick;
+
+  /// The answers given: (text, card details).
+  final picked = <(String?, Map<String, String>?)>[];
+
+  @override
+  Future<PickRequest?> pickRequest() async => pick;
+
+  @override
+  Future<void> finishPick(String? text, {Map<String, String>? card}) async =>
+      picked.add((text, card));
 }
 
 /// The home screen widget's picture, in memory.

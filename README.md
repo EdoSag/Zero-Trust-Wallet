@@ -67,6 +67,24 @@ Wallet's own app key); folders are kind `folder`. No database change.
   after the person confirms, and while "Show details on the home screen" is
   on; removed when it is turned off, the card goes, or on sign-out.
 
+## Card details in ZT Keyboard and ZT Browser
+
+- **ZT Keyboard**: on a checkout's card number, expiry, security code or
+  name field the keyboard shows "Card number from ZT Wallet" (and so on);
+  its "Insert from ZT apps" key can also pick any detail of any item.
+- **ZT Browser**: "Fill card" on a checkout form fills the number, expiry,
+  name and, when it is kept on this phone, the security code.
+- How: the other app opens ZT Wallet with `bz.zerotrust.action.PICK_TEXT`
+  (category `bz.zerotrust.category.CARD`, extra
+  `bz.zerotrust.extra.CARD_FIELD` = `number`, `expiry`, `expiryMonth`,
+  `expiryYear`, `cvv`, `name` or `all`). `TextPick.kt` answers only a
+  caller signed with the same key, and only from a fresh screen. The wallet
+  unlocks as usual, asks for the fingerprint or password, and hands back
+  only what was tapped (`bz.zerotrust.extra.TEXT`; for `all` also
+  `bz.zerotrust.extra.CARD_NUMBER`, `_EXPIRY_MONTH`, `_EXPIRY_YEAR` (four
+  digits), `_NAME`, `_CVV`). Nothing goes on the clipboard. No Android
+  autofill service.
+
 ## Family sharing
 
 - **Show an item or a folder in a ZT Family circle** (item menu, or the

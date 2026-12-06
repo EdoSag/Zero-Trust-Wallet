@@ -15,11 +15,13 @@ import '../platform/reminders.dart';
 import '../ui/common.dart';
 import '../ui/item_page.dart';
 import '../ui/pass_import.dart';
+import '../ui/pick_page.dart';
 import 'wallet_settings.dart';
 
 /// Work the unlocked wallet does around its screens: keeps the expiry
 /// reminders and the home screen widget in step with the items, opens the
-/// item of a tapped reminder, takes in a pass opened with the app, and
+/// item of a tapped reminder, takes in a pass opened with the app, opens
+/// the pick screen when ZT Keyboard or ZT Browser asks for a card, and
 /// keeps the family circles' copies of shared items up to date (WL3).
 class WalletChores extends ConsumerStatefulWidget {
   const WalletChores({super.key, required this.child});
@@ -57,6 +59,8 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
       } on Object {
         // No notifications on this phone.
       }
+      // Opened by ZT Keyboard or ZT Browser to pick a card detail (WL4).
+      await _openPick();
       _onResume();
       _queueSync();
       _queueFamily();
@@ -69,6 +73,16 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
     _taps?.cancel();
     _life?.dispose();
     super.dispose();
+  }
+
+  Future<void> _openPick() async {
+    final request = await ref.read(deviceBridgeProvider).pickRequest();
+    if (request == null || !mounted) return;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => PickPage(request: request)),
+      ),
+    );
   }
 
   void _onResume() {

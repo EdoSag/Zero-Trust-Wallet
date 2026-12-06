@@ -794,4 +794,35 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get pickTitle => 'Insert into ZT Keyboard';
+
+  @override
+  String get pickFillTitle => 'Fill a card in ZT Browser';
+
+  @override
+  String get pickHint =>
+      'Only the detail you tap goes to the keyboard, typed in the field you came from.';
+
+  @override
+  String pickCardHint(String detail) {
+    return 'Pick a card. Only this goes to the keyboard: $detail.';
+  }
+
+  @override
+  String get pickFillHint =>
+      'Pick a card. Its number, expiry and name go to ZT Browser for this form, and the security code when it is kept on this phone.';
+
+  @override
+  String get pickNoCards => 'No payment cards in the wallet yet.';
+
+  @override
+  String get pickNothing => 'Nothing in the wallet yet.';
+
+  @override
+  String get pickMissing => 'That card doesn\'t have this detail saved.';
+
+  @override
+  String get pickNoDetails => 'Nothing to insert from this item.';
 }
