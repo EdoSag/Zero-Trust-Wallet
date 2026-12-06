@@ -611,4 +611,114 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get codeTapToShow => 'Tap to show it full screen for the scanner';
+
+  @override
+  String get remindBeforeExpiry => 'Remind me before it expires';
+
+  @override
+  String get remindBeforeExpiryHint =>
+      'How many days before is set in Settings';
+
+  @override
+  String get pickDateTime => 'Pick a day and time';
+
+  @override
+  String get importPass => 'Import a pass (.pkpass)';
+
+  @override
+  String get importPassHint => 'A boarding pass, ticket or store card file';
+
+  @override
+  String get passNotReadable => 'That file isn\'t a pass that can be read.';
+
+  @override
+  String reminderNamed(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expires in $days days, on $date.',
+      one: 'Expires tomorrow, $date.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderHidden(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Something in your wallet expires in $days days.',
+      one: 'Something in your wallet expires tomorrow.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersChannel => 'Expiry reminders';
+
+  @override
+  String get settingReminders => 'Expiry reminders';
+
+  @override
+  String get settingRemindersOff => 'Off';
+
+  @override
+  String reminderDaysSummary(String days) {
+    return '$days days before';
+  }
+
+  @override
+  String get reminderDaysTitle => 'Remind me';
+
+  @override
+  String reminderDaysChoice(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingReminderNames => 'Show names in reminders';
+
+  @override
+  String get settingReminderNamesHint =>
+      'Off: \"Something in your wallet expires in 30 days\", so the lock screen doesn\'t say what you carry.';
+
+  @override
+  String get settingWidget => 'Show details on the home screen';
+
+  @override
+  String get settingWidgetHint =>
+      'Off: the widget shows a lock. On: the name and barcode of the membership card you pick are stored unencrypted on this phone for the home screen.';
+
+  @override
+  String get addToCalendar => 'Add to calendar';
+
+  @override
+  String calendarExpires(String name) {
+    return '$name expires';
+  }
+
+  @override
+  String get noCalendarApp => 'No calendar app on this phone took the event.';
+
+  @override
+  String get widgetShow => 'Show on the home screen';
+
+  @override
+  String get widgetRemove => 'Remove from the home screen';
+
+  @override
+  String get widgetConfirmTitle => 'Show this card on the home screen?';
+
+  @override
+  String get widgetConfirmBody =>
+      'Its name and barcode are stored unencrypted on this phone, so the home screen can show them while the wallet is locked. Then add the \"Membership card\" widget from your home screen\'s widget list.';
+
+  @override
+  String get widgetShown => 'It\'s on the home screen widget now.';
 }

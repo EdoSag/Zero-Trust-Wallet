@@ -70,7 +70,19 @@ enum ItemType {
 }
 
 /// How a field is typed in and shown.
-enum FieldInput { text, number, date, phone, cardNumber, cardExpiry, choice }
+enum FieldInput {
+  text,
+  number,
+  date,
+
+  /// A day and a time, `YYYY-MM-DDTHH:MM` on this phone's clock (a flight,
+  /// a show). Older items may hold free text, which is shown as it is.
+  dateTime,
+  phone,
+  cardNumber,
+  cardExpiry,
+  choice,
+}
 
 /// One field of a wallet item. [secret] fields are masked until revealed,
 /// after the fingerprint or password.
@@ -96,7 +108,7 @@ enum WalletField {
   memberNumber(FieldInput.number),
   memberName(FieldInput.text),
   passKind(FieldInput.choice),
-  when(FieldInput.text),
+  when(FieldInput.dateTime),
   place(FieldInput.text),
   reference(FieldInput.text),
   seat(FieldInput.text);
@@ -225,6 +237,7 @@ class WalletItem {
     this.trashedAt,
     this.scans = const [],
     this.code,
+    this.remind = true,
   });
 
   final String id;
@@ -250,6 +263,13 @@ class WalletItem {
 
   /// The barcode or QR code shown at a till or gate, or null.
   final ItemCode? code;
+
+  /// Whether to remind before it runs out (Settings, Reminders).
+  final bool remind;
+
+  /// When a pass is for (a flight, a show), or null.
+  DateTime? get happensAt =>
+      type == ItemType.pass ? parseDateTime(field(WalletField.when)) : null;
 
   /// Whether this type can carry a barcode (loyalty cards, passes, custom
   /// documents). Payment and ID cards never show theirs.
@@ -355,6 +375,7 @@ class WalletItem {
           for (final s in rawScans) ?ItemScan.fromJson(s),
       ],
       code: ItemCode.fromJson(json['code']),
+      remind: json['noRemind'] != true,
     );
   }
 
@@ -374,6 +395,7 @@ class WalletItem {
     if (trashedAt != null) 'trashed': trashedAt!.toUtc().toIso8601String(),
     if (scans.isNotEmpty) 'scans': [for (final s in scans) s.toJson()],
     if (code != null) 'code': code!.toJson(),
+    if (!remind) 'noRemind': true,
   };
 
   WalletItem copyWith({
@@ -386,6 +408,7 @@ class WalletItem {
     DateTime? Function()? trashedAt,
     List<ItemScan>? scans,
     ItemCode? Function()? code,
+    bool? remind,
   }) => WalletItem(
     id: id,
     type: type,
@@ -399,6 +422,7 @@ class WalletItem {
     trashedAt: trashedAt != null ? trashedAt() : this.trashedAt,
     scans: scans ?? this.scans,
     code: code != null ? code() : this.code,
+    remind: remind ?? this.remind,
   );
 }
 
@@ -442,3 +466,21 @@ String formatDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
+
+/// `YYYY-MM-DDTHH:MM` (or a date alone, as midnight) to a time on this
+/// phone's clock, or null.
+DateTime? parseDateTime(String text) {
+  final t = text.trim();
+  final m = RegExp(r'^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})$').firstMatch(t);
+  if (m == null) return parseDate(t);
+  final day = parseDate(m[1]!);
+  final h = int.parse(m[2]!), min = int.parse(m[3]!);
+  if (day == null || h > 23 || min > 59) return null;
+  return DateTime(day.year, day.month, day.day, h, min);
+}
+
+/// A time as stored: `YYYY-MM-DDTHH:MM`.
+String formatDateTime(DateTime d) =>
+    '${formatDate(d)}T'
+    '${d.hour.toString().padLeft(2, '0')}:'
+    '${d.minute.toString().padLeft(2, '0')}';

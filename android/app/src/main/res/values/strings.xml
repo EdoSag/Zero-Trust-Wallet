@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Texts Android itself shows, in the phone's language. None yet: the
-     app's own screens are translated in lib/l10n. -->
+<!-- Texts Android itself shows, in the phone's language. The app's own
+     screens are translated in lib/l10n. -->
 <resources>
+    <string name="widget_code_name">Membership card</string>
+    <string name="widget_code_description">One membership card\'s barcode, ready for the till</string>
+    <string name="widget_code_empty">Open ZT Wallet, pick a membership card and choose \"Show on the home screen\"</string>
+    <string name="widget_code_sample_title">Super-Pharm</string>
 </resources>

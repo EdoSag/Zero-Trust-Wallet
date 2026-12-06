@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../app/wallet_settings.dart';
 import '../data/card_codes.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
 import '../model/card_number.dart';
 import '../model/wallet_item.dart';
+import '../platform/device_bridge.dart';
 import 'code_pages.dart';
 import 'common.dart';
 import 'edit_item_page.dart';
@@ -216,6 +218,51 @@ class _ItemPageState extends ConsumerState<ItemPage> {
     );
   }
 
+  Future<void> _addToCalendar(WalletItem item) async {
+    final l = context.l10n;
+    final bridge = ref.read(deviceBridgeProvider);
+    final name = itemName(context, item);
+    final bool ok;
+    final at = item.happensAt;
+    if (at != null) {
+      final place = item.field(WalletField.place);
+      ok = await bridge.addToCalendar(
+        title: name,
+        start: at,
+        end: at.add(const Duration(hours: 2)),
+        location: place.isEmpty ? null : place,
+      );
+    } else {
+      final end = item.expiresOn!;
+      ok = await bridge.addToCalendar(
+        title: l.calendarExpires(name),
+        start: end,
+        end: end.add(const Duration(days: 1)),
+        allDay: true,
+      );
+    }
+    if (!ok && mounted) showSnack(context, l.noCalendarApp);
+  }
+
+  Future<void> _toggleWidget(WalletItem item, bool shown) async {
+    final l = context.l10n;
+    final settings = ref.read(walletSettingsProvider.notifier);
+    if (shown) {
+      await settings.setWidgetItem(null);
+      return;
+    }
+    final ok = await confirm(
+      context,
+      title: l.widgetConfirmTitle,
+      body: l.widgetConfirmBody,
+      action: l.widgetShow,
+    );
+    if (!ok || !mounted) return;
+    await settings.setWidgetDetails(true);
+    await settings.setWidgetItem(item.id);
+    if (mounted) showSnack(context, l.widgetShown);
+  }
+
   Future<void> _trash(WalletItem item) async {
     final l = context.l10n;
     final ok = await confirm(
@@ -245,6 +292,10 @@ class _ItemPageState extends ConsumerState<ItemPage> {
     }
     unawaited(_loadHasCvv(item));
     final today = ref.watch(todayProvider);
+    final settings = ref.watch(walletSettingsProvider);
+    final onWidget = settings.widgetDetails && settings.widgetItemId == item.id;
+    final canCalendar = item.happensAt != null || item.expiresOn != null;
+    final canWidget = item.type == ItemType.loyalty && item.code != null;
     final rows = <Widget>[];
     for (final f in item.type.fields) {
       final raw = item.field(f);
@@ -295,6 +346,10 @@ class _ItemPageState extends ConsumerState<ItemPage> {
                       .save(item.copyWith(pinned: !item.pinned));
                 case 'folder':
                   _moveToFolder(item);
+                case 'calendar':
+                  _addToCalendar(item);
+                case 'widget':
+                  _toggleWidget(item, onWidget);
                 case 'trash':
                   _trash(item);
               }
@@ -305,6 +360,18 @@ class _ItemPageState extends ConsumerState<ItemPage> {
                 child: Text(item.pinned ? l.unpin : l.pin),
               ),
               PopupMenuItem(value: 'folder', child: Text(l.moveToFolder)),
+              if (canCalendar)
+                PopupMenuItem(
+                  key: const Key('menu-calendar'),
+                  value: 'calendar',
+                  child: Text(l.addToCalendar),
+                ),
+              if (canWidget)
+                PopupMenuItem(
+                  key: const Key('menu-widget'),
+                  value: 'widget',
+                  child: Text(onWidget ? l.widgetRemove : l.widgetShow),
+                ),
               PopupMenuItem(
                 key: const Key('menu-trash'),
                 value: 'trash',

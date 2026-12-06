@@ -1,7 +1,7 @@
 name: zerotrust_wallet
 description: "Zero-Trust Wallet: your IDs, insurance, loyalty and payment cards, end-to-end encrypted and available offline."
 publish_to: none
-version: 0.2.0+3
+version: 0.3.0+4
 
 environment:
   sdk: ^3.9.0
@@ -59,6 +59,12 @@ dependencies:
   # (Gradle 9 / AGP 9 build fix), see packages/flutter_tesseract_ocr.
   flutter_tesseract_ocr:
     path: packages/flutter_tesseract_ocr
+  # WL2: expiry reminders, set on the phone (no push service), the same
+  # plugin and versions as ZT Meds.
+  flutter_local_notifications: ^23.0.0
+  timezone: ^0.11.2
+  # Opens .pkpass files (zip archives) to import passes.
+  archive: ^4.0.7
 
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app
