@@ -471,4 +471,144 @@ class AppL10nEn extends AppL10n {
   @override
   String get deleteForeverBody =>
       'It will be deleted on all your devices, and its security code on this phone with it.';
+
+  @override
+  String get scans => 'Scans';
+
+  @override
+  String get addScan => 'Add a scan';
+
+  @override
+  String get addAnotherScan => 'Add another scan';
+
+  @override
+  String get scanReading => 'Reading the scan…';
+
+  @override
+  String get scanFront => 'Front';
+
+  @override
+  String get scanBack => 'Back';
+
+  @override
+  String scanPage(int number) {
+    return 'Page $number';
+  }
+
+  @override
+  String get scanTakePhoto => 'Take a photo';
+
+  @override
+  String get scanChoosePhoto => 'Choose a photo';
+
+  @override
+  String get scanChooseFile => 'Choose a file';
+
+  @override
+  String get scanChooseFileHint => 'A PDF or a picture';
+
+  @override
+  String get scanNotPicture => 'That file isn\'t a picture or a PDF.';
+
+  @override
+  String get scanTooLarge => 'That file is too big. A scan can be up to 20 MB.';
+
+  @override
+  String get scanCouldNotKeep => 'The scan couldn\'t be kept. Try again.';
+
+  @override
+  String get scanCouldNotOpen =>
+      'This scan couldn\'t be opened. It may still be on its way from your other phone.';
+
+  @override
+  String get scanRemove => 'Remove scan';
+
+  @override
+  String get scanSaveCopy => 'Save a copy';
+
+  @override
+  String get scanSaved => 'Saved.';
+
+  @override
+  String get cropTitle => 'Crop';
+
+  @override
+  String get cropHint =>
+      'Move and zoom the photo so the card or page fills the frame.';
+
+  @override
+  String get cropCard => 'Card';
+
+  @override
+  String get cropPage => 'Page';
+
+  @override
+  String get cropWhole => 'Whole';
+
+  @override
+  String get rotate => 'Rotate';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get foundTitle => 'Found on the scan';
+
+  @override
+  String get foundBody =>
+      'Tick what to fill in, and check each value: reading a photo can get a letter wrong.';
+
+  @override
+  String get foundSkip => 'Skip';
+
+  @override
+  String get foundFill => 'Fill in';
+
+  @override
+  String get addCode => 'Add a barcode or QR code';
+
+  @override
+  String get changeCode => 'Change';
+
+  @override
+  String get removeCode => 'Remove';
+
+  @override
+  String get scanCode => 'Scan with the camera';
+
+  @override
+  String get scanCodeHint => 'Point the camera at the barcode or QR code.';
+
+  @override
+  String get cameraRefused =>
+      'The camera isn\'t allowed. Allow it in the phone\'s settings to scan.';
+
+  @override
+  String get typeCode => 'Type it in';
+
+  @override
+  String get codeValue => 'Number or text';
+
+  @override
+  String get codeFormat => 'Kind of code';
+
+  @override
+  String codeInvalid(String format) {
+    return 'This can\'t be a $format code. Check the number or pick another kind.';
+  }
+
+  @override
+  String get codeFromPicture => 'Read from a picture';
+
+  @override
+  String get codeFromPictureHint => 'A screenshot or photo of a QR code';
+
+  @override
+  String get codeNotFound => 'No QR code was found in that picture.';
+
+  @override
+  String get codeCannotDraw => 'This code can\'t be drawn. Check its value.';
+
+  @override
+  String get codeTapToShow => 'Tap to show it full screen for the scanner';
 }

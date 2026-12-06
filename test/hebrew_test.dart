@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zerotrust_wallet/model/item_code.dart';
 import 'package:zerotrust_wallet/model/wallet_item.dart';
 import 'package:zerotrust_wallet/ui/edit_item_page.dart';
 import 'package:zerotrust_wallet/ui/home_page.dart';
@@ -96,6 +97,42 @@ void main() {
       final number = tester.getRect(find.byKey(const Key('card-face-number')));
       expect(number.left - face.left, lessThan(40));
       expect(find.text('קוד אבטחה (CVV)'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Hebrew: a barcode and its buttons fit, the number reads left to right',
+    (tester) async {
+      phone(tester);
+      final item = club.copyWith(
+        code: () =>
+            const ItemCode(value: '5901234123457', format: CodeFormat.ean13),
+      );
+      await tester.pumpWidget(
+        app(
+          EditItemPage(type: item.type, item: item),
+          items: [item],
+          locale: ZtLanguages.hebrew,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('code-section')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final section = tester.getRect(find.byKey(const Key('code-section')));
+      expect(section.left, greaterThanOrEqualTo(16));
+      expect(section.right, lessThanOrEqualTo(344));
+      final remove = tester.getRect(find.byKey(const Key('remove-code')));
+      expect(remove.left, greaterThanOrEqualTo(section.left));
+      // Buttons at the start of the row in Hebrew: the left side.
+      expect(remove.center.dx, lessThan(section.center.dx));
+      final value = tester.widget<Text>(find.byKey(const Key('code-value')));
+      expect(value.data, '5901234123457');
+      expect(
+        Directionality.of(tester.element(find.byKey(const Key('code-value')))),
+        TextDirection.ltr,
+      );
+      expect(find.text('הוספת סריקה'), findsOneWidget);
     },
   );
 }

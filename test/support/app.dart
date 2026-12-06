@@ -7,12 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_wallet/app/wallet_config.dart';
 import 'package:zerotrust_wallet/data/card_codes.dart';
+import 'package:zerotrust_wallet/data/scan_store.dart';
 import 'package:zerotrust_wallet/data/wallet_store.dart';
 import 'package:zerotrust_wallet/l10n/l10n.dart';
 import 'package:zerotrust_wallet/model/wallet_item.dart';
+import 'package:zerotrust_wallet/platform/camera.dart';
 import 'package:zerotrust_wallet/platform/device_bridge.dart';
 import 'package:zerotrust_wallet/platform/files.dart';
 import 'package:zerotrust_wallet/platform/reveal_gate.dart';
+import 'package:zerotrust_wallet/platform/text_reader.dart';
 
 /// The day the tests' clock shows.
 final testToday = DateTime(2026, 12, 1);
@@ -55,8 +58,12 @@ class MemoryRepository extends WalletRepository {
   @override
   Future<List<WalletFolder>> allFolders() async => folders;
 
+  /// When set, saves wait for it (a slow store).
+  Completer<void>? holdSaves;
+
   @override
   Future<void> save(WalletItem item) async {
+    await holdSaves?.future;
     _items[item.id] = item;
     _changes.add(null);
   }
@@ -64,6 +71,7 @@ class MemoryRepository extends WalletRepository {
   @override
   Future<void> deleteForever(WalletItem item) async {
     _items.remove(item.id);
+    await scanStore.deleteAll(item.scans);
     _changes.add(null);
   }
 
@@ -100,27 +108,108 @@ class MemoryCardCodes extends CardCodes {
   Future<void> remove(String itemId) async => codes.remove(itemId);
 }
 
-/// Stands in for the Kotlin side: remembers what was copied.
+/// Stands in for the Kotlin side: remembers what was copied and asked.
 class FakeBridge implements DeviceBridge {
   final copied = <(String, Duration?)>[];
+  final brightness = <bool>[];
+  List<Uint8List> pdfPages = const [];
 
   @override
   Future<void> copyPrivately(String text, {Duration? clearAfter}) async {
     copied.add((text, clearAfter));
   }
+
+  @override
+  Future<void> setFullBrightness(bool full) async => brightness.add(full);
+
+  @override
+  Future<List<Uint8List>> renderPdf(Uint8List pdf, {int maxPages = 20}) async =>
+      pdfPages.take(maxPages).toList();
+}
+
+/// Scans in memory, in place of the encrypted attachments.
+class MemoryScanStore implements ScanStore {
+  final files = <String, Uint8List>{};
+  final deleted = <String>[];
+  var _next = 0;
+
+  @override
+  Future<ItemScan> add(
+    Uint8List bytes, {
+    required String mimeType,
+    ScanSide side = ScanSide.page,
+    String? name,
+  }) async {
+    final id = (_next++).toRadixString(16).padLeft(32, '0');
+    files[id] = bytes;
+    return ItemScan(
+      ref: ZtAttachmentRef(
+        id: id,
+        key: Uint8List(32),
+        size: bytes.length,
+        mimeType: mimeType,
+        name: name,
+      ),
+      side: side,
+    );
+  }
+
+  @override
+  Future<Uint8List> read(ItemScan scan) async =>
+      files[scan.ref.id] ?? (throw StateError('missing'));
+
+  @override
+  Future<void> deleteAll(Iterable<ItemScan> scans) async {
+    for (final s in scans) {
+      files.remove(s.ref.id);
+      deleted.add(s.ref.id);
+    }
+  }
+}
+
+/// Stands in for the camera and photo picker: hands out [next].
+class FakePictures implements Pictures {
+  Uint8List? next;
+
+  @override
+  Future<Uint8List?> takePhoto() async => next;
+
+  @override
+  Future<Uint8List?> pickPhoto() async => next;
+}
+
+/// Stands in for Tesseract: "reads" [text].
+class FakeTextReader implements TextReader {
+  String text = '';
+  int reads = 0;
+
+  @override
+  bool get supported => true;
+
+  @override
+  Future<String> read(Uint8List jpeg, {bool page = false}) async {
+    reads++;
+    return text;
+  }
 }
 
 /// Stands in for the system's file screens.
 class FakeFiles implements Files {
+  (String, Uint8List)? next;
+  final saved = <String>[];
+
   @override
-  Future<(String, Uint8List)?> pick({bool image = false}) async => null;
+  Future<(String, Uint8List)?> pick({bool image = false}) async => next;
 
   @override
   Future<bool> save({
     required String name,
     required String mimeType,
     required Uint8List bytes,
-  }) async => true;
+  }) async {
+    saved.add(name);
+    return true;
+  }
 }
 
 /// Stands in for the fingerprint or password prompt.
@@ -138,6 +227,10 @@ late MemoryRepository repo;
 late MemoryCardCodes codes;
 late FakeBridge bridge;
 late FakeReveal reveal;
+late MemoryScanStore scanStore;
+late FakePictures pictures;
+late FakeTextReader textReader;
+late FakeFiles files;
 
 Widget app(
   Widget home, {
@@ -148,12 +241,19 @@ Widget app(
 }) {
   bridge = FakeBridge();
   reveal = FakeReveal();
+  scanStore = MemoryScanStore();
+  pictures = FakePictures();
+  textReader = FakeTextReader();
+  files = FakeFiles();
   return ProviderScope(
     overrides: [
       ztAppConfigProvider.overrideWithValue(walletAppConfig),
       ztPreferencesStoreProvider.overrideWithValue(InMemoryPreferencesStore()),
       deviceBridgeProvider.overrideWithValue(bridge),
-      filesProvider.overrideWithValue(FakeFiles()),
+      filesProvider.overrideWithValue(files),
+      scanStoreProvider.overrideWithValue(scanStore),
+      picturesProvider.overrideWithValue(pictures),
+      textReaderProvider.overrideWithValue(textReader),
       revealCheckProvider.overrideWithValue(reveal.check),
       todayProvider.overrideWithValue(testToday),
       cardCodesProvider.overrideWith(

@@ -2,6 +2,11 @@
     <!-- Sign-in and sync with the shared Zero-Trust account. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- Scanning a card's barcode or QR code (asked the first time). Photos
+         of cards are taken by the phone's own camera app. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
 
     <application
         android:supportsRtl="true"
@@ -51,6 +56,10 @@
             android:value="2" />
     </application>
     <queries>
+        <!-- "Take a photo" of a card or document. -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE"/>
+        </intent>
         <!-- "Call the claims line" and links in notes. -->
         <intent>
             <action android:name="android.intent.action.DIAL"/>

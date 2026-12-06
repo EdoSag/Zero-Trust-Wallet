@@ -208,5 +208,63 @@
       }
     }
   },
-  "deleteForeverBody": "It will be deleted on all your devices, and its security code on this phone with it."
+  "deleteForeverBody": "It will be deleted on all your devices, and its security code on this phone with it.",
+  "scans": "Scans",
+  "addScan": "Add a scan",
+  "addAnotherScan": "Add another scan",
+  "scanReading": "Reading the scan…",
+  "scanFront": "Front",
+  "scanBack": "Back",
+  "scanPage": "Page {number}",
+  "@scanPage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scanTakePhoto": "Take a photo",
+  "scanChoosePhoto": "Choose a photo",
+  "scanChooseFile": "Choose a file",
+  "scanChooseFileHint": "A PDF or a picture",
+  "scanNotPicture": "That file isn't a picture or a PDF.",
+  "scanTooLarge": "That file is too big. A scan can be up to 20 MB.",
+  "scanCouldNotKeep": "The scan couldn't be kept. Try again.",
+  "scanCouldNotOpen": "This scan couldn't be opened. It may still be on its way from your other phone.",
+  "scanRemove": "Remove scan",
+  "scanSaveCopy": "Save a copy",
+  "scanSaved": "Saved.",
+  "cropTitle": "Crop",
+  "cropHint": "Move and zoom the photo so the card or page fills the frame.",
+  "cropCard": "Card",
+  "cropPage": "Page",
+  "cropWhole": "Whole",
+  "rotate": "Rotate",
+  "done": "Done",
+  "foundTitle": "Found on the scan",
+  "foundBody": "Tick what to fill in, and check each value: reading a photo can get a letter wrong.",
+  "foundSkip": "Skip",
+  "foundFill": "Fill in",
+  "addCode": "Add a barcode or QR code",
+  "changeCode": "Change",
+  "removeCode": "Remove",
+  "scanCode": "Scan with the camera",
+  "scanCodeHint": "Point the camera at the barcode or QR code.",
+  "cameraRefused": "The camera isn't allowed. Allow it in the phone's settings to scan.",
+  "typeCode": "Type it in",
+  "codeValue": "Number or text",
+  "codeFormat": "Kind of code",
+  "codeInvalid": "This can't be a {format} code. Check the number or pick another kind.",
+  "@codeInvalid": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "codeFromPicture": "Read from a picture",
+  "codeFromPictureHint": "A screenshot or photo of a QR code",
+  "codeNotFound": "No QR code was found in that picture.",
+  "codeCannotDraw": "This code can't be drawn. Check its value.",
+  "codeTapToShow": "Tap to show it full screen for the scanner"
 }
