@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
+import '../platform/code_widget.dart';
+import '../platform/reminders.dart';
 import '../ui/home_page.dart';
 import 'auth_providers.dart';
 import 'incoming_links.dart';
@@ -81,6 +83,11 @@ class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
     });
     ref.listen(currentUserProvider, (_, user) {
       if (user == null) {
+        // Signed out, from Settings or the unlock screen: nothing of this
+        // account stays outside the app, no reminders, no card on the home
+        // screen.
+        ref.read(remindersProvider).cancelAll().ignore();
+        ref.read(codeWidgetStoreProvider).clear().ignore();
         ref.read(vaultControllerProvider.notifier).lock();
         setState(() => _signingIn = true);
       }

@@ -7,8 +7,6 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import '../app/wallet_settings.dart';
 import '../data/wallet_store.dart';
 import '../l10n/l10n.dart';
-import '../platform/code_widget.dart';
-import '../platform/reminders.dart';
 import 'common.dart';
 import 'folders_page.dart';
 import 'trash_page.dart';
@@ -21,13 +19,9 @@ class WalletSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ZtSettingsPage(
       showSyncStatus: true,
-      onSignedOut: () {
-        // Nothing of this account stays outside the app: no reminders, no
-        // card on the home screen.
-        ref.read(remindersProvider).cancelAll().ignore();
-        ref.read(codeWidgetStoreProvider).clear().ignore();
-        Navigator.of(context).popUntil((r) => r.isFirst);
-      },
+      // Reminders and the home screen card are cleared by AppGate on every
+      // sign-out (here or from the unlock screen).
+      onSignedOut: () => Navigator.of(context).popUntil((r) => r.isFirst),
       onOpenUrl: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
       privacyPolicyUrl: Uri.parse('https://zerotrust.bz/privacy'),
       termsUrl: Uri.parse('https://zerotrust.bz/terms'),

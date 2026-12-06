@@ -113,8 +113,20 @@ class LocalNotificationReminders implements Reminders {
     return next;
   }
 
+  /// The phone keeps `<item id>|<when, ms>`: the time tells a reminder
+  /// moved to another day (a new expiry date) from one still right, which
+  /// the id, title and text alone can't when names are hidden.
+  static String _stored(ReminderNote n) =>
+      '${n.payload}|${n.at.millisecondsSinceEpoch}';
+
+  static String? _itemOf(String? stored) {
+    if (stored == null) return null;
+    final bar = stored.lastIndexOf('|');
+    return bar < 0 ? stored : stored.substring(0, bar);
+  }
+
   void _onResponse(NotificationResponse response) {
-    final id = response.payload;
+    final id = _itemOf(response.payload);
     if (id == null || id.isEmpty) return;
     _pending.add(id);
     _tapped.add(null);
@@ -190,7 +202,7 @@ class LocalNotificationReminders implements Reminders {
           await _plugin.cancel(id: request.id);
         } else if (request.title == want.title &&
             request.body == want.body &&
-            request.payload == want.payload) {
+            request.payload == _stored(want)) {
           wanted.remove(request.id);
         }
       }
@@ -211,7 +223,7 @@ class LocalNotificationReminders implements Reminders {
           id: n.id,
           title: n.title,
           body: n.body,
-          payload: n.payload,
+          payload: _stored(n),
           // An absolute instant, worked out on this phone's clock.
           scheduledDate: tz.TZDateTime.from(n.at.toUtc(), tz.UTC),
           notificationDetails: details,

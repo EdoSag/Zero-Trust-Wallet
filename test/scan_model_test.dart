@@ -44,6 +44,20 @@ void main() {
       expect(mrz.birthDate, DateTime(1974, 8, 12));
     });
 
+    test('a number read with a look-alike letter is given as it checks', () {
+      // 123456780 with an O for the last 0: the check digit 8 fits only the
+      // digits, so the digits are what the form gets.
+      const misread =
+          'P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<\n'
+          '12345678O8UTO7408122F1204159ZE184226B<<<<<10';
+      expect(Mrz.find(misread, now: now)!.documentNumber, '123456780');
+      // A number with real letters is kept as read when it checks.
+      const letters =
+          'P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<\n'
+          'L898902C36UTO7408122F1204159ZE184226B<<<<<10';
+      expect(Mrz.find(letters, now: now)!.documentNumber, 'L898902C3');
+    });
+
     test('a wrong check digit is not offered', () {
       const wrong =
           'P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<\n'
