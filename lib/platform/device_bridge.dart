@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../model/card_fill.dart';
+
 /// The phone-side jobs done in Kotlin (`MainActivity`): the private
 /// clipboard, full brightness for a barcode, drawing a PDF's pages, calendar
 /// events, passes opened with the app, and the home screen widget.
@@ -35,6 +37,14 @@ abstract class DeviceBridge {
   /// Tells the home screen widget to draw itself again (its picture was
   /// written or removed).
   Future<void> refreshWidget();
+
+  /// What ZT Keyboard or ZT Browser opened the app to pick (WL4), or null
+  /// for a normal start. The caller's signature was checked already.
+  Future<PickRequest?> pickRequest();
+
+  /// Answers the pick with [text] (null: nothing picked) and, for "Fill
+  /// card", the [card] details; the app's screen then closes.
+  Future<void> finishPick(String? text, {Map<String, String>? card});
 }
 
 class MethodChannelDeviceBridge implements DeviceBridge {
@@ -132,6 +142,31 @@ class MethodChannelDeviceBridge implements DeviceBridge {
       await _channel.invokeMethod<void>('refreshWidget');
     } on MissingPluginException {
       // No widgets here.
+    }
+  }
+
+  @override
+  Future<PickRequest?> pickRequest() async {
+    try {
+      return PickRequest.fromChannel(
+        await _channel.invokeMethod<Object?>('pickRequest'),
+      );
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> finishPick(String? text, {Map<String, String>? card}) async {
+    try {
+      await _channel.invokeMethod<void>('finishPick', {
+        'text': text,
+        'card': card,
+      });
+    } on MissingPluginException {
+      // Not on Android.
     }
   }
 }

@@ -220,5 +220,14 @@
   "familySharedBy": "שותף על ידי {name} ב{circle}",
   "familyReadOnly": "רק {name} יכול/ה לשנות אותו.",
   "familySharedIcon": "מוצג במעגל משפחתי",
-  "ok": "אישור"
+  "ok": "אישור",
+  "pickTitle": "הוספה ב-ZT Keyboard",
+  "pickFillTitle": "מילוי כרטיס ב-ZT Browser",
+  "pickHint": "רק הפרט שנוגעים בו עובר למקלדת, ונכתב בשדה שממנו הגעת.",
+  "pickCardHint": "בחירת כרטיס. רק זה עובר למקלדת: {detail}.",
+  "pickFillHint": "בחירת כרטיס. המספר, התוקף והשם שלו עוברים ל-ZT Browser לטופס הזה, וגם קוד האבטחה אם הוא שמור בטלפון הזה.",
+  "pickNoCards": "עדיין אין כרטיסי תשלום בארנק.",
+  "pickNothing": "עדיין אין כלום בארנק.",
+  "pickMissing": "הפרט הזה לא שמור בכרטיס הזה.",
+  "pickNoDetails": "אין בפריט הזה מה להוסיף."
 }

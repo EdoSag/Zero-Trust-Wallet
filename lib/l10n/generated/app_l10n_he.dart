@@ -794,4 +794,35 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get ok => 'אישור';
+
+  @override
+  String get pickTitle => 'הוספה ב-ZT Keyboard';
+
+  @override
+  String get pickFillTitle => 'מילוי כרטיס ב-ZT Browser';
+
+  @override
+  String get pickHint =>
+      'רק הפרט שנוגעים בו עובר למקלדת, ונכתב בשדה שממנו הגעת.';
+
+  @override
+  String pickCardHint(String detail) {
+    return 'בחירת כרטיס. רק זה עובר למקלדת: $detail.';
+  }
+
+  @override
+  String get pickFillHint =>
+      'בחירת כרטיס. המספר, התוקף והשם שלו עוברים ל-ZT Browser לטופס הזה, וגם קוד האבטחה אם הוא שמור בטלפון הזה.';
+
+  @override
+  String get pickNoCards => 'עדיין אין כרטיסי תשלום בארנק.';
+
+  @override
+  String get pickNothing => 'עדיין אין כלום בארנק.';
+
+  @override
+  String get pickMissing => 'הפרט הזה לא שמור בכרטיס הזה.';
+
+  @override
+  String get pickNoDetails => 'אין בפריט הזה מה להוסיף.';
 }

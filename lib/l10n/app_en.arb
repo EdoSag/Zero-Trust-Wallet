@@ -397,5 +397,21 @@
     }
   },
   "familySharedIcon": "Shown in a family circle",
-  "ok": "OK"
+  "ok": "OK",
+  "pickTitle": "Insert into ZT Keyboard",
+  "pickFillTitle": "Fill a card in ZT Browser",
+  "pickHint": "Only the detail you tap goes to the keyboard, typed in the field you came from.",
+  "pickCardHint": "Pick a card. Only this goes to the keyboard: {detail}.",
+  "@pickCardHint": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "pickFillHint": "Pick a card. Its number, expiry and name go to ZT Browser for this form, and the security code when it is kept on this phone.",
+  "pickNoCards": "No payment cards in the wallet yet.",
+  "pickNothing": "Nothing in the wallet yet.",
+  "pickMissing": "That card doesn't have this detail saved.",
+  "pickNoDetails": "Nothing to insert from this item."
 }

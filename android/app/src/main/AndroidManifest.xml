@@ -59,6 +59,14 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="application/vnd.apple.pkpass"/>
             </intent-filter>
+            <!-- ZT Keyboard's insert key and card chip, ZT Browser's "Fill card": pick a
+                 card detail. MainActivity only answers a caller signed with this app's
+                 own key (see TextPick). -->
+            <intent-filter>
+                <action android:name="bz.zerotrust.action.PICK_TEXT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="bz.zerotrust.category.CARD"/>
+            </intent-filter>
             <!-- Password-reset emails: https://zerotrust.bz/auth/wallet/?code=… -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
