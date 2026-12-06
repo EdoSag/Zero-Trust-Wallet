@@ -91,6 +91,11 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   /// without saving.
   final _added = <ItemScan>[];
   bool _saved = false;
+
+  /// While a save is running: true once it saved, false if it failed. The
+  /// form can be left meanwhile; its new scans are only cleaned up if the
+  /// save didn't keep them.
+  Completer<bool>? _saveDone;
   bool _reading = false;
   late ItemCode? _code = _source?.code;
   late bool _remind = _source?.remind ?? true;
@@ -124,7 +129,14 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   @override
   void dispose() {
     if (!_saved && _added.isNotEmpty) {
-      unawaited(_scanStore.deleteAll(_added).catchError((Object _) {}));
+      final added = [..._added];
+      final store = _scanStore;
+      final running = _saveDone?.future ?? Future.value(false);
+      unawaited(
+        running
+            .then((saved) => saved ? null : store.deleteAll(added))
+            .catchError((Object _) {}),
+      );
     }
     _title.dispose();
     _note.dispose();
@@ -179,6 +191,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
   Future<void> _save() async {
     if (_saving || !(_form.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
+    final done = _saveDone = Completer<bool>();
     final repo = ref.read(walletRepositoryProvider);
     final codes = ref.read(cardCodesProvider);
     final fields = <String, String>{};
@@ -223,8 +236,14 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
               remind: _remind,
             );
     try {
-      await repo.save(item);
+      try {
+        await repo.save(item);
+      } on Object {
+        done.complete(false);
+        rethrow;
+      }
       _saved = true;
+      done.complete(true);
       final removed = [
         for (final s in old?.scans ?? const <ItemScan>[])
           if (!_scans.contains(s)) s,
