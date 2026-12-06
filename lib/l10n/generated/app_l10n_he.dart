@@ -825,4 +825,118 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get pickNoDetails => 'אין בפריט הזה מה להוסיף.';
+
+  @override
+  String get settingImport => 'ייבוא כרטיסים';
+
+  @override
+  String get settingImportHint => 'מ־Proton Pass, ‏Bitwarden או Catima';
+
+  @override
+  String get importPasswordTitle => 'הסיסמה של קובץ הייצוא';
+
+  @override
+  String get importPasswordBody => 'Catima ביקשה את הסיסמה הזו בזמן הייצוא.';
+
+  @override
+  String get importPasswordField => 'סיסמה';
+
+  @override
+  String get importWrongPassword =>
+      'הסיסמה הזו לא פותחת את הקובץ. אפשר לנסות שוב.';
+
+  @override
+  String get importUnknown =>
+      'הארנק לא יכול לקרוא את הקובץ הזה. יש להשתמש בייצוא JSON לא מוצפן מ־Proton Pass או מ־Bitwarden, או בייצוא של Catima.';
+
+  @override
+  String get importEncrypted =>
+      'קובץ הייצוא מוצפן. יש לייצא שוב בלי הצפנה (ב־Proton Pass: ‏JSON בלי סיסמת PGP; ב־Bitwarden: ‏.json בלי הגנת סיסמה), לייבא, ואז למחוק אותו.';
+
+  @override
+  String get importNothing => 'אין בקובץ הזה כרטיסי תשלום או כרטיסי מועדון.';
+
+  @override
+  String importTitle(String source) {
+    return 'לייבא מ־$source?';
+  }
+
+  @override
+  String importPayment(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n כרטיסי תשלום',
+      one: 'כרטיס תשלום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importLoyalty(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n כרטיסי מועדון',
+      one: 'כרטיס מועדון אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCodesNote =>
+      'קודי האבטחה (CVV) נשמרים בטלפון הזה בלבד. הם אף פעם לא מסונכרנים ולא נכללים בגיבוי.';
+
+  @override
+  String importLeftOut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n רשומות אחרות (כניסות, פתקים, זהויות) לא נקראות.',
+      one: 'רשומה אחת אחרת (כניסה, פתק או זהות) לא נקראת.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importDeleteFile =>
+      'קובץ הייצוא לא מוצפן: כדאי למחוק אותו אחרי שהכרטיסים נכנסו.';
+
+  @override
+  String get importAction => 'ייבוא';
+
+  @override
+  String get importWorking => 'מייבא…';
+
+  @override
+  String importDone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n כרטיסים יובאו.',
+      one: 'כרטיס אחד יובא.',
+      zero: 'אין כרטיסים חדשים: כולם כבר היו בארנק.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n כבר היו בארנק.',
+      one: 'אחד כבר היה בארנק.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importFailed => 'חלק מהכרטיסים לא נשמרו. אפשר לנסות שוב.';
+
+  @override
+  String get balance => 'יתרה';
+
+  @override
+  String get tabletPickItem => 'אפשר לבחור כרטיס או מסמך כדי לראות אותו כאן.';
 }

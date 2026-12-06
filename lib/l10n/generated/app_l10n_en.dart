@@ -825,4 +825,120 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get pickNoDetails => 'Nothing to insert from this item.';
+
+  @override
+  String get settingImport => 'Import cards';
+
+  @override
+  String get settingImportHint => 'From Proton Pass, Bitwarden or Catima';
+
+  @override
+  String get importPasswordTitle => 'Password for this export';
+
+  @override
+  String get importPasswordBody =>
+      'Catima asked for this password when you exported.';
+
+  @override
+  String get importPasswordField => 'Password';
+
+  @override
+  String get importWrongPassword =>
+      'That password doesn\'t open this file. Try again.';
+
+  @override
+  String get importUnknown =>
+      'The Wallet can\'t read this file. Use the unencrypted JSON export from Proton Pass or Bitwarden, or Catima\'s export.';
+
+  @override
+  String get importEncrypted =>
+      'This export is encrypted. Export again without encryption (in Proton Pass: JSON without a PGP passphrase; in Bitwarden: .json, not password protected), import it, then delete it.';
+
+  @override
+  String get importNothing =>
+      'There are no payment or loyalty cards in this file.';
+
+  @override
+  String importTitle(String source) {
+    return 'Import from $source?';
+  }
+
+  @override
+  String importPayment(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n payment cards',
+      one: 'One payment card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importLoyalty(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n loyalty cards',
+      one: 'One loyalty card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importCodesNote =>
+      'Security codes (CVV) are kept on this phone only. They are never synced or backed up.';
+
+  @override
+  String importLeftOut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n other entries (logins, notes, identities) are not read.',
+      one: 'One other entry (a login, note or identity) is not read.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importDeleteFile =>
+      'The export file isn\'t encrypted: delete it once the cards are in.';
+
+  @override
+  String get importAction => 'Import';
+
+  @override
+  String get importWorking => 'Importing…';
+
+  @override
+  String importDone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cards imported.',
+      one: 'One card imported.',
+      zero: 'No new cards: they were all in the Wallet already.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n were already in the Wallet.',
+      one: 'One was already in the Wallet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importFailed => 'Some cards couldn\'t be saved. Try again.';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get tabletPickItem => 'Pick a card or document to see it here.';
 }

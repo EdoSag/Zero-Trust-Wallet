@@ -26,13 +26,18 @@ import 'scan_pages.dart';
 /// [ItemPage.family] shows what another member shows in a family circle:
 /// the same view, with nothing to change and no security code.
 class ItemPage extends ConsumerStatefulWidget {
-  const ItemPage({super.key, required this.itemId}) : family = null;
+  const ItemPage({super.key, required this.itemId, this.onClosed})
+    : family = null;
 
-  ItemPage.family(FamilyItem this.family, {super.key})
+  ItemPage.family(FamilyItem this.family, {super.key, this.onClosed})
     : itemId = family.item.id;
 
   final String itemId;
   final FamilyItem? family;
+
+  /// Shown beside the list on a tablet: called instead of going back when
+  /// the item moves to the trash. Null on a phone, where it is a page.
+  final VoidCallback? onClosed;
 
   /// How long a revealed secret stays on screen.
   static const showFor = Duration(seconds: 30);
@@ -286,7 +291,12 @@ class _ItemPageState extends ConsumerState<ItemPage> {
     await ref.read(walletRepositoryProvider).trash(item);
     if (!mounted) return;
     showSnack(context, l.movedToTrash);
-    Navigator.of(context).pop();
+    final closed = widget.onClosed;
+    if (closed != null) {
+      closed();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _pickCircle(

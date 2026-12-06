@@ -19,6 +19,13 @@ import 'settings_page.dart';
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
+  /// Screens this wide (tablets, unfolded phones) show the list and the
+  /// open item side by side.
+  static const twoPaneWidth = 840.0;
+
+  /// How wide the list is beside an open item.
+  static const listWidth = 400.0;
+
   @override
   ConsumerState<HomePage> createState() => _HomePageState();
 }
@@ -29,6 +36,57 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   /// The folder picked above the list; null shows everything.
   String? _folderId;
+
+  /// On a tablet, what shows beside the list: an item's id, or
+  /// `family:<key>` for one from the family. Null shows a hint.
+  String? _selected;
+
+  /// Opens [item]: beside the list on a tablet, as its own page on a phone.
+  void _open(BuildContext context, WalletItem item, FamilyItem? family) {
+    if (MediaQuery.sizeOf(context).width >= HomePage.twoPaneWidth) {
+      setState(
+        () => _selected = family == null ? item.id : 'family:${family.key}',
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => family == null
+            ? ItemPage(itemId: item.id)
+            : ItemPage.family(family),
+      ),
+    );
+  }
+
+  /// What shows beside the list on a tablet.
+  Widget _detail(List<WalletItem> items, List<FamilyItem> family) {
+    final selected = _selected;
+    void close() => setState(() => _selected = null);
+    if (selected != null && selected.startsWith('family:')) {
+      final key = selected.substring('family:'.length);
+      final f = family.where((f) => f.key == key).firstOrNull;
+      if (f != null) {
+        return ItemPage.family(f, key: ValueKey(selected), onClosed: close);
+      }
+    } else if (selected != null && items.any((i) => i.id == selected)) {
+      return ItemPage(
+        key: ValueKey(selected),
+        itemId: selected,
+        onClosed: close,
+      );
+    }
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          context.l10n.tabletPickItem,
+          key: const Key('detail-hint'),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).colorScheme.outline),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -80,6 +138,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final today = ref.watch(todayProvider);
     final family = ref.watch(familyItemsProvider).value ?? const <FamilyItem>[];
     final foldersById = {for (final f in folders) f.id: f};
+    final wide = MediaQuery.sizeOf(context).width >= HomePage.twoPaneWidth;
     if (_folderId != null && !folders.any((f) => f.id == _folderId)) {
       _folderId = null;
     }
@@ -106,101 +165,139 @@ class _HomePageState extends ConsumerState<HomePage> {
           icon: const Icon(Icons.add),
           label: Text(l.add),
         ),
-        body: items.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text(l.couldNotOpen)),
-          data: (all) {
-            if (all.isEmpty && family.isEmpty) return _Empty();
-            final query = _query.trim().toLowerCase();
-            final shown = [
-              for (final i in all)
-                if ((_folderId == null || i.folderId == _folderId) &&
-                    i.matches(query))
-                  i,
-            ];
-            // Other members' items: under everything, not in a folder.
-            final fromFamily =
-                <FamilyItem>[
-                  if (_folderId == null)
-                    for (final f in family)
-                      if (f.item.matches(query)) f,
-                ]..sort(
-                  (a, b) => itemName(context, a.item).toLowerCase().compareTo(
-                    itemName(context, b.item).toLowerCase(),
-                  ),
-                );
-            return CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                    child: SearchBar(
-                      key: const Key('search'),
-                      controller: _search,
-                      hintText: l.searchHint,
-                      leading: const Icon(Icons.search),
-                      elevation: const WidgetStatePropertyAll(0),
-                      onChanged: (v) => setState(() => _query = v),
-                      trailing: [
-                        if (_query.isNotEmpty)
-                          IconButton(
-                            tooltip: l.clearSearch,
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() {
-                              _search.clear();
-                              _query = '';
-                            }),
-                          ),
-                      ],
+        // On a tablet the button sits over the list, not the open item.
+        floatingActionButtonLocation: wide
+            ? FloatingActionButtonLocation.startFloat
+            : null,
+        body: _layout(
+          wide,
+          items.value ?? const <WalletItem>[],
+          family,
+          items.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Center(child: Text(l.couldNotOpen)),
+            data: (all) {
+              if (all.isEmpty && family.isEmpty) return _Empty();
+              final query = _query.trim().toLowerCase();
+              final shown = [
+                for (final i in all)
+                  if ((_folderId == null || i.folderId == _folderId) &&
+                      i.matches(query))
+                    i,
+              ];
+              // Other members' items: under everything, not in a folder.
+              final fromFamily =
+                  <FamilyItem>[
+                    if (_folderId == null)
+                      for (final f in family)
+                        if (f.item.matches(query)) f,
+                  ]..sort(
+                    (a, b) => itemName(context, a.item).toLowerCase().compareTo(
+                      itemName(context, b.item).toLowerCase(),
                     ),
-                  ),
-                ),
-                if (folders.isNotEmpty)
+                  );
+              return CustomScrollView(
+                slivers: [
                   SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 48,
-                      child: ListView(
-                        key: const Key('folder-chips'),
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        children: [
-                          _chip(l.allItems, null),
-                          for (final f in folders) _chip(f.name, f.id),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: SearchBar(
+                        key: const Key('search'),
+                        controller: _search,
+                        hintText: l.searchHint,
+                        leading: const Icon(Icons.search),
+                        elevation: const WidgetStatePropertyAll(0),
+                        onChanged: (v) => setState(() => _query = v),
+                        trailing: [
+                          if (_query.isNotEmpty)
+                            IconButton(
+                              tooltip: l.clearSearch,
+                              icon: const Icon(Icons.close),
+                              onPressed: () => setState(() {
+                                _search.clear();
+                                _query = '';
+                              }),
+                            ),
                         ],
                       ),
                     ),
                   ),
-                if (shown.isEmpty && fromFamily.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          l.nothingFound,
-                          textAlign: TextAlign.center,
+                  if (folders.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: 48,
+                        child: ListView(
+                          key: const Key('folder-chips'),
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          children: [
+                            _chip(l.allItems, null),
+                            for (final f in folders) _chip(f.name, f.id),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-                for (final type in ItemType.values)
-                  ..._section(context, type, shown, today, foldersById),
-                if (fromFamily.isNotEmpty) ...[
-                  _heading(context, l.familySection, 'section-family'),
-                  SliverList.list(
-                    children: [
-                      for (final f in fromFamily)
-                        ItemTile(item: f.item, today: today, family: f),
-                    ],
-                  ),
+                  if (shown.isEmpty && fromFamily.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            l.nothingFound,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                    ),
+                  for (final type in ItemType.values)
+                    ..._section(context, type, shown, today, foldersById),
+                  if (fromFamily.isNotEmpty) ...[
+                    _heading(context, l.familySection, 'section-family'),
+                    SliverList.list(
+                      children: [
+                        for (final f in fromFamily)
+                          ItemTile(
+                            item: f.item,
+                            today: today,
+                            family: f,
+                            selected: wide && _selected == 'family:${f.key}',
+                            onOpen: () => _open(context, f.item, f),
+                          ),
+                      ],
+                    ),
+                  ],
+                  // Room for the add button over the last item.
+                  const SliverToBoxAdapter(child: SizedBox(height: 88)),
                 ],
-                // Room for the add button over the last item.
-                const SliverToBoxAdapter(child: SizedBox(height: 88)),
-              ],
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
+    );
+  }
+
+  /// The list alone on a phone; on a tablet the list, then the open item.
+  Widget _layout(
+    bool wide,
+    List<WalletItem> items,
+    List<FamilyItem> family,
+    Widget list,
+  ) {
+    if (!wide) return list;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(width: HomePage.listWidth, child: list),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: KeyedSubtree(
+            key: const Key('detail-pane'),
+            child: _detail(items, family),
+          ),
+        ),
+      ],
     );
   }
 
@@ -253,6 +350,10 @@ class _HomePageState extends ConsumerState<HomePage> {
               item: item,
               today: today,
               shared: FamilyShare.circleOf(item, folders) != null,
+              selected:
+                  MediaQuery.sizeOf(context).width >= HomePage.twoPaneWidth &&
+                  _selected == item.id,
+              onOpen: () => _open(context, item, null),
             ),
         ],
       ),
@@ -270,12 +371,20 @@ class ItemTile extends StatelessWidget {
     required this.today,
     this.shared = false,
     this.family,
+    this.selected = false,
+    this.onOpen,
   });
 
   final WalletItem item;
   final DateTime today;
   final bool shared;
   final FamilyItem? family;
+
+  /// Open beside the list (tablets).
+  final bool selected;
+
+  /// Opens it; without one the item opens as its own page.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -332,13 +441,16 @@ class ItemTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
       trailing: ExpiryBadge(item: item, today: today),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => family == null
-              ? ItemPage(itemId: item.id)
-              : ItemPage.family(family),
-        ),
-      ),
+      selected: selected,
+      onTap:
+          onOpen ??
+          () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => family == null
+                  ? ItemPage(itemId: item.id)
+                  : ItemPage.family(family),
+            ),
+          ),
     );
   }
 }

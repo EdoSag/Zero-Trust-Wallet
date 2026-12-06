@@ -9,12 +9,14 @@ import 'package:zerotrust_wallet/app/wallet_config.dart';
 import 'package:zerotrust_wallet/data/card_codes.dart';
 import 'package:zerotrust_wallet/data/scan_store.dart';
 import 'package:zerotrust_wallet/data/wallet_family.dart';
+import 'package:zerotrust_wallet/data/wallet_importer.dart';
 import 'package:zerotrust_wallet/data/wallet_store.dart';
 import 'package:zerotrust_wallet/l10n/l10n.dart';
 import 'package:zerotrust_wallet/model/card_fill.dart';
 import 'package:zerotrust_wallet/model/family_share.dart';
 import 'package:zerotrust_wallet/model/wallet_item.dart';
 import 'package:zerotrust_wallet/model/item_code.dart';
+import 'package:zerotrust_wallet/model/wallet_import.dart';
 import 'package:zerotrust_wallet/platform/camera.dart';
 import 'package:zerotrust_wallet/platform/code_widget.dart';
 import 'package:zerotrust_wallet/platform/device_bridge.dart';
@@ -303,6 +305,9 @@ late NoReminders reminders;
 late MemoryCodeWidget codeWidget;
 late FakeFamilySync familySync;
 
+/// Ids for imported items, counting up through a test run.
+var importIds = 0;
+
 /// Writes down what would go to the family circles.
 class FakeFamilySync {
   final calls = <List<({String id, String title, String? circle})>>[];
@@ -354,6 +359,24 @@ Widget app(
       familyCirclesProvider.overrideWith((ref) async => circles),
       familyItemsProvider.overrideWith((ref) async => familyItems),
       familySyncProvider.overrideWithValue(familySync.call),
+      // Reads exports right away (the app reads them in another isolate).
+      importReaderProvider.overrideWithValue((
+        name,
+        bytes, {
+        password,
+        required balanceLabel,
+        required validFromLabel,
+      }) async {
+        return WalletImport.read(
+          name,
+          bytes,
+          newId: () => 'imported-${importIds++}',
+          password: password,
+          balanceLabel: balanceLabel,
+          validFromLabel: validFromLabel,
+          now: testToday,
+        );
+      }),
       cardCodesProvider.overrideWith(
         (ref) => codes = MemoryCardCodes(ref)..codes.addAll(cvv),
       ),

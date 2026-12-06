@@ -135,6 +135,32 @@ and "Expired" badges in the list (payment cards run to the end of their
 month), and a trash that keeps items for 30 days. Deleting a card for good
 also forgets its security code on this phone.
 
+## Backup, imports and tablets
+
+- **Backup:** Settings > Backup > "Back up everything" saves one encrypted
+  file (`.ztbackup`, the suite's backup from Zero-Trust Core) with every
+  card, document, pass, folder and scan. It is sealed with a password of
+  your own and restores into the same or a new account. Security codes are
+  not in it: they never leave the phone they were typed on.
+- **Import cards** (Settings): reads an export from another app on the
+  phone, says what it found and asks before saving anything.
+  - **Proton Pass:** the unencrypted JSON export (the `.zip`, or the
+    `data.json` in it). Only credit cards are read.
+  - **Bitwarden:** the unencrypted `.json` export. Only cards (type 3) are
+    read. Bitwarden's CSV has no cards.
+  - **Catima:** its `.zip` export, with or without a password, or the
+    `catima.csv` in it. Loyalty cards with their barcode, expiry, balance,
+    note and star; front and back pictures become scans; groups become
+    folders (an existing folder with the same name is used).
+  - Logins, notes, identities and anything in the other app's trash are
+    never read. Card PINs are dropped. Security codes go to this phone only.
+    Cards already in the Wallet (same card number, or same shop and member
+    number) are skipped, so importing twice adds nothing.
+  - Exports are read off the screen's thread, so a big file doesn't freeze
+    the app. Delete the export afterwards: it isn't encrypted.
+- **Tablets:** from 840 dp wide (tablets, unfolded phones) the list and the
+  open item sit side by side; the list is on the right in Hebrew.
+
 ## Building
 
 Flutter 3.47.9. Put the shared `.env` (Supabase URL and key) in the root,

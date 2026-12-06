@@ -1,7 +1,7 @@
 name: zerotrust_wallet
 description: "Zero-Trust Wallet: your IDs, insurance, loyalty and payment cards, end-to-end encrypted and available offline."
 publish_to: none
-version: 0.5.0+6
+version: 0.6.0+7
 
 environment:
   sdk: ^3.9.0
