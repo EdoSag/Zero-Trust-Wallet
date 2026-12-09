@@ -1,0 +1,481 @@
+{
+  "@@locale": "en",
+  "appTitle": "ZT Wallet",
+  "settings": "Settings",
+  "add": "Add",
+  "cancel": "Cancel",
+  "save": "Save",
+  "copied": "Copied. It will be cleared from the clipboard soon.",
+  "copy": "Copy",
+  "call": "Call",
+  "edit": "Edit",
+  "pin": "Pin to the top",
+  "unpin": "Unpin",
+  "note": "Note",
+  "field": "Field",
+  "reveal": "Show",
+  "hide": "Hide",
+  "clear": "Clear",
+  "revealTitle": "Show a hidden detail",
+  "revealMessage": "Confirm it's you to see or copy card and document numbers.",
+  "couldNotOpen": "Your wallet couldn't be opened. Try again in a moment.",
+  "couldNotSave": "Couldn't save. Try again.",
+  "searchHint": "Search your wallet",
+  "clearSearch": "Clear search",
+  "allItems": "All",
+  "nothingFound": "Nothing matches. Hidden numbers aren't searched.",
+  "emptyTitle": "Your wallet is empty",
+  "emptyBody": "Add your cards, ID, insurance, membership cards and tickets. Everything is encrypted on this phone before it syncs, so only you can read it.",
+  "addWhat": "What would you like to add?",
+  "typePayment": "Payment card",
+  "typePaymentHint": "Credit, debit or prepaid card",
+  "typeIdentity": "ID or passport",
+  "typeIdentityHint": "ID card, passport, driving licence",
+  "typeInsurance": "Insurance",
+  "typeInsuranceHint": "Health, travel, car or home policy",
+  "typeLoyalty": "Membership card",
+  "typeLoyaltyHint": "Loyalty, club or library card",
+  "typePass": "Ticket or pass",
+  "typePassHint": "Boarding pass, event ticket, voucher",
+  "typeCustom": "Other",
+  "typeCustomHint": "Anything else, with your own fields",
+  "sectionPayment": "Payment cards",
+  "sectionIdentity": "IDs and passports",
+  "sectionInsurance": "Insurance",
+  "sectionLoyalty": "Membership cards",
+  "sectionPass": "Tickets and passes",
+  "sectionCustom": "Other",
+  "fieldCardholder": "Name on card",
+  "fieldCardNumber": "Card number",
+  "fieldCardExpiry": "Expiry (MM/YY)",
+  "fieldIssuer": "Bank or issuer",
+  "fieldBillingAddress": "Billing address",
+  "fieldDocumentKind": "Document",
+  "fieldDocumentNumber": "Document number",
+  "fieldFullName": "Full name",
+  "fieldBirthDate": "Date of birth",
+  "fieldIssueDate": "Issued on",
+  "fieldExpiryDate": "Expires on",
+  "fieldCountry": "Country",
+  "fieldInsurer": "Insurer",
+  "fieldPolicyNumber": "Policy number",
+  "fieldInsured": "Who is covered",
+  "fieldValidFrom": "Valid from",
+  "fieldClaimsPhone": "Claims phone",
+  "fieldShop": "Shop or club",
+  "fieldMemberNumber": "Member number",
+  "fieldMemberName": "Member name",
+  "fieldPassKind": "Kind",
+  "fieldWhen": "When",
+  "fieldPlace": "Where",
+  "fieldReference": "Booking reference",
+  "fieldSeat": "Seat",
+  "kindIdCard": "ID card",
+  "kindPassport": "Passport",
+  "kindDrivingLicence": "Driving licence",
+  "kindResidencePermit": "Residence permit",
+  "kindBoardingPass": "Boarding pass",
+  "kindTicket": "Ticket",
+  "kindVoucher": "Voucher",
+  "kindOther": "Other",
+  "expired": "Expired",
+  "expiresInDays": "{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}}",
+  "@expiresInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "moveToFolder": "Move to folder",
+  "noFolder": "No folder",
+  "noFoldersYet": "No folders yet. Make them in Settings, Folders.",
+  "trashQuestion": "Move {name} to the trash?",
+  "@trashQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trashBody": "It stays in the trash for 30 days, on all your devices, then it is deleted for good.",
+  "moveToTrash": "Move to trash",
+  "movedToTrash": "Moved to the trash",
+  "gone": "This item was deleted.",
+  "noDetails": "No details yet. Tap Edit to add them.",
+  "securityCode": "Security code (CVV)",
+  "securityCodeNotHere": "Not on this phone. Security codes are never synced; add it here if you want it on this phone too.",
+  "securityCodeOnlyHere": "Optional. Kept on this phone only: never synced, backed up or exported.",
+  "securityCodeSavedHere": "Saved on this phone. Type a new one to change it.",
+  "forgetSecurityCode": "Remove the code from this phone",
+  "title": "Name",
+  "titleHint": "Optional, like \"Travel card\"",
+  "addType": "Add {type}",
+  "@addType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "editType": "Edit {type}",
+  "@editType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "addField": "Add a field",
+  "fieldName": "Field name",
+  "fieldValue": "Value",
+  "hideValue": "Hide this value",
+  "removeField": "Remove field",
+  "folder": "Folder",
+  "pickDate": "Pick a date",
+  "cardExpiryHint": "MM/YY",
+  "cardExpiryInvalid": "Use month and year, like 08/27",
+  "cardNumberLooksWrong": "This number doesn't look right. Check it against the card.",
+  "clearClipboard": "Clear copied details",
+  "never": "Never",
+  "afterSeconds": "After {n} seconds",
+  "@afterSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "folders": "Folders",
+  "foldersHint": "Group cards and documents, like Family or Work",
+  "foldersCount": "{n, plural, =1{One folder} other{{n} folders}}",
+  "@foldersCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersEmpty": "No folders yet. A folder groups cards and documents, like Family or Travel.",
+  "folderItems": "{n, plural, =0{Empty} =1{One item} other{{n} items}}",
+  "@folderItems": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "newFolder": "New folder",
+  "renameFolder": "Rename folder",
+  "folderName": "Folder name",
+  "folderNameTaken": "There is already a folder with this name",
+  "deleteFolder": "Delete folder",
+  "deleteFolderTitle": "Delete {name}?",
+  "@deleteFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFolderBody": "What is in it stays in your wallet, outside any folder.",
+  "trash": "Trash",
+  "trashEmpty": "The trash is empty",
+  "trashCount": "{n, plural, =1{One item} other{{n} items}}",
+  "@trashCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trashHint": "Items stay here for 30 days, then they are deleted for good.",
+  "daysLeft": "{n, plural, =0{Deleted today} =1{Deleted in a day} other{Deleted in {n} days}}",
+  "@daysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "restore": "Put back",
+  "deleteForever": "Delete for good",
+  "deleteForeverTitle": "Delete {name} for good?",
+  "@deleteForeverTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteForeverBody": "It will be deleted on all your devices, and its security code on this phone with it.",
+  "scans": "Scans",
+  "addScan": "Add a scan",
+  "addAnotherScan": "Add another scan",
+  "scanReading": "Reading the scan…",
+  "scanFront": "Front",
+  "scanBack": "Back",
+  "scanPage": "Page {number}",
+  "@scanPage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scanTakePhoto": "Take a photo",
+  "scanChoosePhoto": "Choose a photo",
+  "scanChooseFile": "Choose a file",
+  "scanChooseFileHint": "A PDF or a picture",
+  "scanNotPicture": "That file isn't a picture or a PDF.",
+  "scanTooLarge": "That file is too big. A scan can be up to 20 MB.",
+  "scanCouldNotKeep": "The scan couldn't be kept. Try again.",
+  "scanCouldNotOpen": "This scan couldn't be opened. It may still be on its way from your other phone.",
+  "scanRemove": "Remove scan",
+  "scanSaveCopy": "Save a copy",
+  "scanSaved": "Saved.",
+  "cropTitle": "Crop",
+  "cropHint": "Move and zoom the photo so the card or page fills the frame.",
+  "cropCard": "Card",
+  "cropPage": "Page",
+  "cropWhole": "Whole",
+  "rotate": "Rotate",
+  "done": "Done",
+  "foundTitle": "Found on the scan",
+  "foundBody": "Tick what to fill in, and check each value: reading a photo can get a letter wrong.",
+  "foundSkip": "Skip",
+  "foundFill": "Fill in",
+  "addCode": "Add a barcode or QR code",
+  "changeCode": "Change",
+  "removeCode": "Remove",
+  "scanCode": "Scan with the camera",
+  "scanCodeHint": "Point the camera at the barcode or QR code.",
+  "cameraRefused": "The camera isn't allowed. Allow it in the phone's settings to scan.",
+  "typeCode": "Type it in",
+  "codeValue": "Number or text",
+  "codeFormat": "Kind of code",
+  "codeInvalid": "This can't be a {format} code. Check the number or pick another kind.",
+  "@codeInvalid": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "codeFromPicture": "Read from a picture",
+  "codeFromPictureHint": "A screenshot or photo of a QR code",
+  "codeNotFound": "No QR code was found in that picture.",
+  "codeCannotDraw": "This code can't be drawn. Check its value.",
+  "codeTapToShow": "Tap to show it full screen for the scanner",
+  "remindBeforeExpiry": "Remind me before it expires",
+  "remindBeforeExpiryHint": "How many days before is set in Settings",
+  "pickDateTime": "Pick a day and time",
+  "importPass": "Import a pass (.pkpass)",
+  "importPassHint": "A boarding pass, ticket or store card file",
+  "passNotReadable": "That file isn't a pass that can be read.",
+  "reminderNamed": "{days, plural, =1{Expires tomorrow, {date}.} other{Expires in {days} days, on {date}.}}",
+  "@reminderNamed": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderHidden": "{days, plural, =1{Something in your wallet expires tomorrow.} other{Something in your wallet expires in {days} days.}}",
+  "@reminderHidden": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersChannel": "Expiry reminders",
+  "settingReminders": "Expiry reminders",
+  "settingRemindersOff": "Off",
+  "reminderDaysSummary": "{days} days before",
+  "@reminderDaysSummary": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDaysTitle": "Remind me",
+  "reminderDaysChoice": "{days, plural, =1{1 day before} other{{days} days before}}",
+  "@reminderDaysChoice": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingReminderNames": "Show names in reminders",
+  "settingReminderNamesHint": "Off: \"Something in your wallet expires in 30 days\", so the lock screen doesn't say what you carry.",
+  "settingWidget": "Show details on the home screen",
+  "settingWidgetHint": "Off: the widget shows a lock. On: the name and barcode of the membership card you pick are stored unencrypted on this phone for the home screen.",
+  "addToCalendar": "Add to calendar",
+  "calendarExpires": "{name} expires",
+  "@calendarExpires": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noCalendarApp": "No calendar app on this phone took the event.",
+  "widgetShow": "Show on the home screen",
+  "widgetRemove": "Remove from the home screen",
+  "widgetConfirmTitle": "Show this card on the home screen?",
+  "widgetConfirmBody": "Its name and barcode are stored unencrypted on this phone, so the home screen can show them while the wallet is locked. Then add the \"Membership card\" widget from your home screen's widget list.",
+  "widgetShown": "It's on the home screen widget now.",
+  "familyShare": "Show in a family circle",
+  "familyPickTitle": "Show in a family circle",
+  "familyPickBody": "Everyone in the circle can see this item's details, including numbers, in their own ZT Wallet and in ZT Family. Scans and a card's security code stay with you.",
+  "familyNotShown": "Not shown",
+  "familyCircleUnnamed": "Family circle",
+  "familyShownIn": "Shown in {circle}",
+  "@familyShownIn": {
+    "placeholders": {
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
+  "familyShownHint": "Others there see the details, not the scans or security code",
+  "familyThroughFolder": "Through the folder {folder}",
+  "@familyThroughFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "familyFolderNote": "Everything in the folder {folder} is shown in {circle}.",
+  "@familyFolderNote": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
+  "familyFolderShare": "Show the folder in a family circle",
+  "familyFolderBody": "Everyone in the circle can see the details of every item in this folder, including numbers, now and as you add more. Scans and security codes stay with you.",
+  "familyNoCircles": "Join a family circle in ZT Family first. Then you can show cards and documents there.",
+  "familySection": "From your family",
+  "familyFrom": "From {name}",
+  "@familyFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familySomeone": "someone in the family",
+  "familySharedBy": "Shared by {name} in {circle}",
+  "@familySharedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "circle": {
+        "type": "String"
+      }
+    }
+  },
+  "familyReadOnly": "Only {name} can change it.",
+  "@familyReadOnly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familySharedIcon": "Shown in a family circle",
+  "ok": "OK",
+  "pickTitle": "Insert into ZT Keyboard",
+  "pickFillTitle": "Fill a card in ZT Browser",
+  "pickHint": "Only the detail you tap goes to the keyboard, typed in the field you came from.",
+  "pickCardHint": "Pick a card. Only this goes to the keyboard: {detail}.",
+  "@pickCardHint": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "pickFillHint": "Pick a card. Its number, expiry and name go to ZT Browser for this form, and the security code when it is kept on this phone.",
+  "pickNoCards": "No payment cards in the wallet yet.",
+  "pickNothing": "Nothing in the wallet yet.",
+  "pickMissing": "That card doesn't have this detail saved.",
+  "pickNoDetails": "Nothing to insert from this item.",
+  "settingImport": "Import cards",
+  "settingImportHint": "From Proton Pass, Bitwarden or Catima",
+  "importPasswordTitle": "Password for this export",
+  "importPasswordBody": "Catima asked for this password when you exported.",
+  "importPasswordField": "Password",
+  "importWrongPassword": "That password doesn't open this file. Try again.",
+  "importUnknown": "The Wallet can't read this file. Use the unencrypted JSON export from Proton Pass or Bitwarden, or Catima's export.",
+  "importEncrypted": "This export is encrypted. Export again without encryption (in Proton Pass: JSON without a PGP passphrase; in Bitwarden: .json, not password protected), import it, then delete it.",
+  "importNothing": "There are no payment or loyalty cards in this file.",
+  "importTitle": "Import from {source}?",
+  "@importTitle": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "importPayment": "{n, plural, =1{One payment card} other{{n} payment cards}}",
+  "@importPayment": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importLoyalty": "{n, plural, =1{One loyalty card} other{{n} loyalty cards}}",
+  "@importLoyalty": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importCodesNote": "Security codes (CVV) are kept on this phone only. They are never synced or backed up.",
+  "importLeftOut": "{n, plural, =1{One other entry (a login, note or identity) is not read.} other{{n} other entries (logins, notes, identities) are not read.}}",
+  "@importLeftOut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importDeleteFile": "The export file isn't encrypted: delete it once the cards are in.",
+  "importAction": "Import",
+  "importWorking": "Importing…",
+  "importDone": "{n, plural, =0{No new cards: they were all in the Wallet already.} =1{One card imported.} other{{n} cards imported.}}",
+  "@importDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importSkipped": "{n, plural, =1{One was already in the Wallet.} other{{n} were already in the Wallet.}}",
+  "@importSkipped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "Some cards couldn't be saved. Try again.",
+  "balance": "Balance",
+  "tabletPickItem": "Pick a card or document to see it here."
+}
