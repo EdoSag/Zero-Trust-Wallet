@@ -188,6 +188,12 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     );
   }
 
+  /// The id and time of a new item, fixed for the life of this form: when
+  /// the item is saved but the security code is not, a second try must
+  /// write the same item again, not add a copy of it.
+  late final String _newId = WalletRepository.newId();
+  late final DateTime _openedAt = DateTime.now();
+
   Future<void> _save() async {
     if (_saving || !(_form.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
@@ -220,11 +226,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
     final item =
         (old ??
                 widget.draft ??
-                WalletItem(
-                  id: WalletRepository.newId(),
-                  type: widget.type,
-                  createdAt: DateTime.now(),
-                ))
+                WalletItem(id: _newId, type: widget.type, createdAt: _openedAt))
             .copyWith(
               title: _title.text.trim(),
               fields: fields,

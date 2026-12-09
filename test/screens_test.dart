@@ -248,6 +248,40 @@ void main() {
     expect(find.byKey(Key('item-${saved.id}')), findsOneWidget);
   });
 
+  testWidgets('a second try after the code could not be kept adds no copy', (
+    tester,
+  ) async {
+    phone(tester);
+    await tester.pumpWidget(app(const HomePage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add-item')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('add-custom')));
+    await tester.tap(find.byKey(const Key('add-payment')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('field-title')), 'Travel');
+    await tester.enterText(
+      find.byKey(const Key('field-cardNumber')),
+      '4111 1111 1111 1111',
+    );
+    await tester.enterText(find.byKey(const Key('field-cvv')), '321');
+
+    // The card is saved, the code is not: the form stays open.
+    codes.failWrites = true;
+    await tester.tap(find.byKey(const Key('save-item')));
+    await tester.pumpAndSettle();
+    expect(repo.items, hasLength(1));
+    expect(codes.codes, isEmpty);
+    expect(find.byKey(const Key('save-item')), findsOneWidget);
+
+    codes.failWrites = false;
+    await tester.tap(find.byKey(const Key('save-item')));
+    await tester.pumpAndSettle();
+    final saved = repo.items.single;
+    expect(codes.codes[saved.id], '321');
+    expect(find.byKey(Key('item-${saved.id}')), findsOneWidget);
+  });
+
   testWidgets('custom fields: own labels, hidden values masked', (
     tester,
   ) async {

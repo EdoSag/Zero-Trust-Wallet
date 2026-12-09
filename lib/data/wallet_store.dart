@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
@@ -119,7 +119,30 @@ final foldersProvider = StreamProvider<List<WalletFolder>>(
 );
 
 /// Today, for expiry badges; a test sets its own.
-final todayProvider = Provider<DateTime>((ref) => DateTime.now());
+///
+/// The app can stay open, or wait in the background, past midnight, so the
+/// value is read again when the day ends and whenever the app comes back.
+final todayProvider = Provider<DateTime>((ref) {
+  final now = DateTime.now();
+  final nextDay = DateTime(now.year, now.month, now.day + 1);
+  final timer = Timer(
+    nextDay.difference(now) + const Duration(seconds: 1),
+    ref.invalidateSelf,
+  );
+  final listener = AppLifecycleListener(
+    onResume: () {
+      final t = DateTime.now();
+      if (t.year != now.year || t.month != now.month || t.day != now.day) {
+        ref.invalidateSelf();
+      }
+    },
+  );
+  ref.onDispose(() {
+    timer.cancel();
+    listener.dispose();
+  });
+  return now;
+});
 
 final walletRepositoryProvider = Provider<WalletRepository>(
   (ref) => WalletRepository(ref),

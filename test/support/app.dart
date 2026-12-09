@@ -106,8 +106,13 @@ class MemoryCardCodes extends CardCodes {
   Future<String?> read(String itemId) async => codes[itemId];
   @override
   Future<bool> has(String itemId) async => codes.containsKey(itemId);
+
+  /// When set, the keystore refuses to keep a code.
+  bool failWrites = false;
+
   @override
   Future<void> write(String itemId, String code) async {
+    if (failWrites) throw StateError('keystore refused');
     if (code.trim().isEmpty) return remove(itemId);
     codes[itemId] = code.trim();
   }
