@@ -5,134 +5,34 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import '../platform/code_widget.dart';
 import '../platform/reminders.dart';
 import '../ui/home_page.dart';
-import 'auth_providers.dart';
-import 'incoming_links.dart';
+import 'wallet_config.dart';
 
-/// Routes between the shared account screens and the wallet.
+/// The shared account gate ([ZtAccountGate]) around the wallet.
 ///
-/// Signed out: sign in or create an account. Signed in but locked (cold
-/// start, auto-lock): unlock with the account password or biometrics. A new
+/// Signed out: sign in or create an account (no "Use without an account":
+/// the wallet always needs one). Signed in but locked (cold start,
+/// auto-lock): unlock with the account password or biometrics. A new
 /// recovery key is always shown, and confirmed, before the vault opens.
-class AppGate extends ConsumerStatefulWidget {
+class AppGate extends ConsumerWidget {
   const AppGate({super.key});
 
   @override
-  ConsumerState<AppGate> createState() => _AppGateState();
-}
-
-class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
-  /// Stays on the sign-in screen until it hands back a result, even though
-  /// Supabase reports the session a moment earlier.
-  late bool _signingIn = ref.read(currentUserProvider) == null;
-  UnlockResult? _awaitingRecoveryKey;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  /// A key still waiting behind the recovery-key screen is zeroed when the
-  /// app leaves the foreground, so coming back asks for the password.
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      final UnlockResult? pending = _awaitingRecoveryKey;
-      if (pending != null) {
-        pending.dek.fillRange(0, pending.dek.length, 0);
-        setState(() => _awaitingRecoveryKey = null);
-      }
-    }
-  }
-
-  void _onUnlocked(UnlockResult result) {
-    if (result.newRecoveryKey != null) {
-      setState(() {
-        _signingIn = false;
-        _awaitingRecoveryKey = result;
-      });
-      return;
-    }
-    setState(() => _signingIn = false);
-    ref
-        .read(vaultControllerProvider.notifier)
-        .unlock(result.dek, legacyDek: result.legacyDek);
-  }
-
-  void _forgotPassword() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          ZtForgotPasswordScreen(redirectTo: IncomingLinks.passwordReset),
+  Widget build(BuildContext context, WidgetRef ref) => ZtAccountGate(
+    allowLocal: false,
+    // The links in account emails (the core's ZtEmailLinks, started by
+    // ztRunApp): https://zerotrust.bz/auth/confirmed/ and
+    // https://zerotrust.bz/auth/wallet/, as before.
+    emailRedirectTo: ZtEmailLinks.confirmed,
+    passwordResetRedirectTo: ZtEmailLinks.passwordResetFor(
+      walletAppConfig.appId,
     ),
+    // Signed out, from Settings, the unlock screen or another device:
+    // nothing of this account stays outside the app, no reminders, no card
+    // on the home screen. The gate locks the vault.
+    onSignedOut: () {
+      ref.read(remindersProvider).cancelAll().ignore();
+      ref.read(codeWidgetStoreProvider).clear().ignore();
+    },
+    home: (_) => const HomePage(),
   );
-
-  @override
-  Widget build(BuildContext context) {
-    ref.listen(vaultControllerProvider, (_, VaultState next) {
-      // Don't leave a page open over a locked vault.
-      if (next is VaultLocked) {
-        Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
-      }
-    });
-    ref.listen(currentUserProvider, (_, user) {
-      if (user == null) {
-        // Signed out, from Settings or the unlock screen: nothing of this
-        // account stays outside the app, no reminders, no card on the home
-        // screen.
-        ref.read(remindersProvider).cancelAll().ignore();
-        ref.read(codeWidgetStoreProvider).clear().ignore();
-        ref.read(vaultControllerProvider.notifier).lock();
-        setState(() => _signingIn = true);
-      }
-    });
-
-    final UnlockResult? pending = _awaitingRecoveryKey;
-    if (pending != null) {
-      return ZtRecoveryKeyScreen(
-        recoveryKey: pending.newRecoveryKey!,
-        onDone: () {
-          setState(() => _awaitingRecoveryKey = null);
-          ref
-              .read(vaultControllerProvider.notifier)
-              .unlock(pending.dek, legacyDek: pending.legacyDek);
-        },
-      );
-    }
-
-    if (ref.watch(passwordRecoveryProvider)) {
-      return ZtResetPasswordScreen(
-        onUnlocked: (UnlockResult result) {
-          ref.read(passwordRecoveryProvider.notifier).done();
-          _onUnlocked(result);
-        },
-      );
-    }
-
-    final user = ref.watch(currentUserProvider);
-    if (user == null || _signingIn) {
-      return ZtSignInScreen(
-        emailRedirectTo: IncomingLinks.confirmed,
-        onUnlocked: _onUnlocked,
-        onForgotPassword: _forgotPassword,
-      );
-    }
-
-    if (ref.watch(vaultControllerProvider) is VaultLocked) {
-      return ZtUnlockScreen(
-        email: user.email,
-        onUnlocked: _onUnlocked,
-        onSignOut: () => ref.read(accountServiceProvider).signOut(),
-        onForgotPassword: _forgotPassword,
-      );
-    }
-
-    return const HomePage();
-  }
 }

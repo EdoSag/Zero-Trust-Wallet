@@ -24,6 +24,7 @@ import 'package:zerotrust_wallet/platform/files.dart';
 import 'package:zerotrust_wallet/platform/reminders.dart';
 import 'package:zerotrust_wallet/platform/reveal_gate.dart';
 import 'package:zerotrust_wallet/platform/text_reader.dart';
+import 'package:zt_reminders/zt_reminders.dart';
 
 /// The day the tests' clock shows.
 final testToday = DateTime(2026, 12, 1);
@@ -306,7 +307,9 @@ late MemoryScanStore scanStore;
 late FakePictures pictures;
 late FakeTextReader textReader;
 late FakeFiles files;
-late NoReminders reminders;
+
+/// The phone's side of the reminders: what is set, channels, permission.
+late ZtMemoryNotifications reminders;
 late MemoryCodeWidget codeWidget;
 late FakeFamilySync familySync;
 
@@ -346,7 +349,7 @@ Widget app(
   pictures = FakePictures();
   textReader = FakeTextReader();
   files = FakeFiles();
-  reminders = NoReminders();
+  reminders = ZtMemoryNotifications();
   codeWidget = MemoryCodeWidget();
   return ProviderScope(
     overrides: [
@@ -357,7 +360,9 @@ Widget app(
       scanStoreProvider.overrideWithValue(scanStore),
       picturesProvider.overrideWithValue(pictures),
       textReaderProvider.overrideWithValue(textReader),
-      remindersProvider.overrideWithValue(reminders),
+      remindersProvider.overrideWithValue(
+        ZtReminders(platform: reminders, deviceZone: () async => 'UTC'),
+      ),
       codeWidgetStoreProvider.overrideWithValue(codeWidget),
       revealCheckProvider.overrideWithValue(reveal.check),
       todayProvider.overrideWithValue(testToday),

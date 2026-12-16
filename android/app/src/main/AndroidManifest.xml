@@ -41,8 +41,8 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Links are handled by the app's own code (app_links, see
-                 IncomingLinks), not Flutter's router. -->
+            <!-- Links are handled by the app's own code (the core's
+                 ZtEmailLinks), not Flutter's router. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
             <!-- "Open with ZT Wallet" and "Share to ZT Wallet" for passes
                  (.pkpass): the pass is imported for review, never saved
@@ -86,7 +86,7 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_code_info"/>
         </receiver>
-        <!-- Expiry reminders (flutter_local_notifications). -->
+        <!-- Expiry reminders (zt_reminders, on flutter_local_notifications). -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
