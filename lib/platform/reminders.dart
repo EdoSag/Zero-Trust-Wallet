@@ -19,9 +19,9 @@ ZtReminderChannel expiryChannel(String name) => ZtReminderChannel(
   visibility: NotificationVisibility.private,
 );
 
-/// A reminder for [itemId] at [at]. The payload stays `<item id>|<when,
-/// ms>`, as before the move, so a tap on a reminder set by an older
-/// version still opens its item.
+/// A reminder for [itemId] at [at]. The payload stays
+/// `<item id>|<when, ms>`, as before the move, so a tap on a reminder set
+/// by an older version still opens its item.
 ZtReminder expiryReminder({
   required int id,
   required DateTime at,
