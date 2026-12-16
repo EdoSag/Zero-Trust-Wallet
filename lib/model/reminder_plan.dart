@@ -1,3 +1,5 @@
+import 'package:zt_reminders/zt_reminders.dart';
+
 import 'wallet_item.dart';
 
 /// One reminder before an item runs out.
@@ -77,12 +79,6 @@ abstract final class ReminderPlan {
   }
 
   /// A stable positive 31-bit id (FNV-1a) for [itemId] and [days].
-  static int notificationId(String itemId, int days) {
-    var h = 0x811c9dc5;
-    for (final c in '$itemId#$days'.codeUnits) {
-      h ^= c;
-      h = (h * 0x01000193) & 0xFFFFFFFF;
-    }
-    return h & 0x7FFFFFFF;
-  }
+  static int notificationId(String itemId, int days) =>
+      ztReminderId('$itemId#$days');
 }

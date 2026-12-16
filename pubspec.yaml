@@ -1,7 +1,7 @@
 name: zerotrust_wallet
 description: "Zero-Trust Wallet: your IDs, insurance, loyalty and payment cards, end-to-end encrypted and available offline."
 publish_to: none
-version: 0.6.1+8
+version: 0.6.2+9
 
 environment:
   sdk: ^3.9.0
@@ -19,18 +19,22 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   # Shared account, keys, sync, settings and look of every Zero-Trust app.
-  # Core PR #108 (ZT Wallet in the suite list and the release checks), by
-  # full sha until it is in a Core release. Never add cryptography_flutter:
-  # it breaks the core's key derivation.
+  # Never add cryptography_flutter: it breaks the core's key derivation.
   zero_trust_core:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+  # WL2: expiry reminders, set on the phone (no push service): the suite's
+  # reminders (flutter_local_notifications 23, as ZT Meds). Same commit as
+  # zero_trust_core.
+  zt_reminders:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_reminders
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.9.0
-  # Reset links from account emails (EmailLinks).
-  app_links: ">=6.4.0 <8.0.0"
   flutter_dotenv: ^6.0.1
   intl: any
   url_launcher: ^6.3.1
@@ -59,10 +63,6 @@ dependencies:
   # (Gradle 9 / AGP 9 build fix), see packages/flutter_tesseract_ocr.
   flutter_tesseract_ocr:
     path: packages/flutter_tesseract_ocr
-  # WL2: expiry reminders, set on the phone (no push service), the same
-  # plugin and versions as ZT Meds.
-  flutter_local_notifications: ^23.0.0
-  timezone: ^0.11.2
   # Opens .pkpass files (zip archives) to import passes.
   archive: ^4.0.7
 
@@ -73,7 +73,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0

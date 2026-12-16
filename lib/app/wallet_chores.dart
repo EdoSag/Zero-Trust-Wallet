@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zt_reminders/zt_reminders.dart';
 
 import '../data/wallet_family.dart';
 import '../data/wallet_store.dart';
@@ -36,7 +37,7 @@ class WalletChores extends ConsumerStatefulWidget {
 }
 
 class _WalletChoresState extends ConsumerState<WalletChores> {
-  late final Reminders _reminders = ref.read(remindersProvider);
+  late final ZtReminders _reminders = ref.read(remindersProvider);
   late final CodeWidgetStore _widget = ref.read(codeWidgetStoreProvider);
   StreamSubscription<void>? _taps;
   AppLifecycleListener? _life;
@@ -92,12 +93,13 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
 
   void _openTapped() {
     if (!mounted) return;
-    final ids = _reminders.takeTaps();
+    final taps = _reminders.takeTaps();
+    final ids = [for (final t in taps) ?itemOfTap(t)];
     if (ids.isEmpty) return;
     final items = ref.read(allItemsProvider).value;
     if (items == null) {
       // Not loaded yet: taken again when the items come.
-      _reminders.putBack(ids);
+      _reminders.putBack(taps);
       return;
     }
     final id = ids.last;
@@ -162,9 +164,10 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
       days: settings.reminderDays,
       now: now,
     );
+    final channel = expiryChannel(l.remindersChannel);
     final notes = [
       for (final r in plan)
-        ReminderNote(
+        expiryReminder(
           id: r.id,
           at: r.at,
           title: settings.namesInReminders
@@ -173,11 +176,13 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
           body: settings.namesInReminders
               ? l.reminderNamed(r.daysBefore, showDate(context, r.expires))
               : l.reminderHidden(r.daysBefore),
-          payload: r.itemId,
+          itemId: r.itemId,
+          channel: channel,
         ),
     ];
     if (notes.isNotEmpty) await _askOnce();
-    await _reminders.sync(notes, channelName: l.remindersChannel);
+    await _reminders.createChannels([channel]);
+    await _reminders.sync(notes);
   }
 
   /// Asks to allow notifications the first time there is a reminder to

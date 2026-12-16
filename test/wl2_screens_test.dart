@@ -7,6 +7,7 @@ import 'package:zerotrust_wallet/model/wallet_item.dart';
 import 'package:zerotrust_wallet/ui/home_page.dart';
 import 'package:zerotrust_wallet/ui/item_page.dart';
 import 'package:zerotrust_wallet/ui/settings_page.dart';
+import 'package:zt_reminders/zt_reminders.dart';
 
 import 'support/app.dart';
 import 'support/passes.dart';
@@ -27,6 +28,9 @@ WalletSettingsController settingsOf(WidgetTester tester) =>
       tester.element(find.byType(MaterialApp)),
     ).read(walletSettingsProvider.notifier);
 
+/// What the phone holds, in the order it was set.
+List<ZtScheduledReminder> get scheduled => reminders.scheduled.values.toList();
+
 void main() {
   setUp(() => WidgetController.hitTestWarningShouldBeFatal = true);
 
@@ -37,33 +41,41 @@ void main() {
     await tester.pumpWidget(app(const HomePage(), items: [farPassport, club]));
     await tester.pumpAndSettle();
 
-    expect(reminders.scheduled, hasLength(3));
-    final first = reminders.scheduled.first;
+    expect(scheduled, hasLength(3));
+    final first = scheduled.first;
     expect(first.title, 'ZT Wallet');
     expect(first.body, 'Something in your wallet expires in 90 days.');
-    expect(first.payload, 'far');
-    expect(first.at, DateTime(2099, 3, 3, 9));
+    final at = DateTime(2099, 3, 3, 9);
+    // The payload is kept as before the move: `<item id>|<when, ms>`.
+    expect(
+      ztReminderPayload(first.payload),
+      'far|${at.millisecondsSinceEpoch}',
+    );
+    expect(first.when!.isAtSameMomentAs(at), isTrue);
+    // The Wallet's own channel, as before.
+    expect(first.channel.id, 'expiry_reminders');
+    expect(first.channel.visibility, NotificationVisibility.private);
     // Asked once, when there was something to remind of.
     expect(reminders.permissionAsks, 1);
 
     await settingsOf(tester).setNamesInReminders(true);
     await tester.pumpAndSettle();
-    expect(reminders.scheduled.first.title, 'Passport');
-    expect(reminders.scheduled.last.body, 'Expires in 7 days, on Jun 1, 2099.');
+    expect(scheduled.first.title, 'Passport');
+    expect(scheduled.last.body, 'Expires in 7 days, on Jun 1, 2099.');
 
     await settingsOf(tester).setReminderDays([1]);
     await tester.pumpAndSettle();
-    expect(reminders.scheduled.single.body, 'Expires tomorrow, Jun 1, 2099.');
+    expect(scheduled.single.body, 'Expires tomorrow, Jun 1, 2099.');
 
     // The item can opt out.
     await repo.save(farPassport.copyWith(remind: false));
     await tester.pumpAndSettle();
-    expect(reminders.scheduled, isEmpty);
+    expect(scheduled, isEmpty);
 
     await repo.save(farPassport);
     await settingsOf(tester).setReminders(false);
     await tester.pumpAndSettle();
-    expect(reminders.scheduled, isEmpty);
+    expect(scheduled, isEmpty);
     expect(reminders.permissionAsks, 1);
   });
 
@@ -71,7 +83,8 @@ void main() {
     phone(tester);
     await tester.pumpWidget(app(const HomePage(), items: [farPassport]));
     await tester.pumpAndSettle();
-    reminders.tap('far');
+    // A reminder set before the move, with the old payload.
+    reminders.tap(const ZtReminderTap(payload: 'far|4083721200000'));
     await tester.pumpAndSettle();
     expect(find.byType(ItemPage), findsOneWidget);
     expect(find.text('Passport'), findsWidgets);
