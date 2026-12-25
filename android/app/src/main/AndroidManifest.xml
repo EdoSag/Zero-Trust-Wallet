@@ -61,7 +61,7 @@
             </intent-filter>
             <!-- ZT Keyboard's insert key and card chip, ZT Browser's "Fill card": pick a
                  card detail. MainActivity only answers a caller signed with this app's
-                 own key (see TextPick). -->
+                 own key (see ZtKeyboardPick in Core's zt_keyboard_pick). -->
             <intent-filter>
                 <action android:name="bz.zerotrust.action.PICK_TEXT"/>
                 <category android:name="android.intent.category.DEFAULT"/>

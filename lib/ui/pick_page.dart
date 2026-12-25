@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zt_keyboard_pick/zt_keyboard_pick.dart';
 
 import '../data/card_codes.dart';
 import '../data/wallet_store.dart';
@@ -7,64 +8,71 @@ import '../l10n/l10n.dart';
 import '../model/card_fill.dart';
 import '../model/card_number.dart';
 import '../model/wallet_item.dart';
-import '../platform/device_bridge.dart';
 import 'common.dart';
 
-/// WL4: ZT Keyboard or ZT Browser opened the wallet to pick a card detail
-/// (the Android side checked it is signed with our key). Shown over the
-/// unlocked wallet; what the person taps, after the fingerprint or
-/// password, is the only thing handed back. Leaving answers nothing.
-class PickPage extends ConsumerStatefulWidget {
-  const PickPage({super.key, required this.request});
+/// WL4: ZT Keyboard or ZT Browser opened the wallet to pick a card detail.
+/// Called once the wallet is unlocked: when this screen was opened for a
+/// pick (the Android side, `ZtKeyboardPick.onCreate` in MainActivity,
+/// already checked that the asking app is signed with this app's own key),
+/// opens [WalletPickPage] and hands back what the person tapped, or nothing
+/// when they go back. Returns whether there was a pick.
+Future<bool> takeWalletKeyboardPick(BuildContext context) => ztTakeKeyboardPick(
+  context,
+  (request) => WalletPickPage(request: request),
+);
 
-  final PickRequest request;
+/// The pick page: the shared `ZtPickPage` with the wallet's items and
+/// words. What the person taps, after the fingerprint or password, is the
+/// only thing handed back; leaving answers nothing.
+///
+/// - No category (the keyboard's insert key): any item, then one of its
+///   details on the item's own page.
+/// - A card request with one detail (the keyboard's card chip): payment
+///   cards only; that detail of the tapped card.
+/// - "Fill card" (ZT Browser): payment cards only; the number, and every
+///   detail by `CARD_*` key.
+class WalletPickPage extends ConsumerStatefulWidget {
+  const WalletPickPage({super.key, required this.request});
+
+  final ZtPickRequest request;
 
   @override
-  ConsumerState<PickPage> createState() => _PickPageState();
+  ConsumerState<WalletPickPage> createState() => _WalletPickPageState();
 }
 
-class _PickPageState extends ConsumerState<PickPage> {
-  bool _answered = false;
-
-  Future<void> _answer(String? text, {Map<String, String>? card}) async {
-    if (_answered) return;
-    _answered = true;
-    await ref.read(deviceBridgeProvider).finishPick(text, card: card);
-    if (mounted) Navigator.of(context).pop();
-  }
-
+class _WalletPickPageState extends ConsumerState<WalletPickPage> {
   Future<String?> _cvv(WalletItem card) =>
       ref.read(cardCodesProvider).read(card.id);
 
-  Future<void> _pickCard(WalletItem card) async {
-    final field = widget.request.cardField!;
-    if (!await mayReveal(context, ref) || !mounted) return;
-    final needsCvv = field == 'cvv' || widget.request.fillAll;
+  Future<ZtPickAnswer?> _pickCard(WalletItem card) async {
+    final request = widget.request;
+    final field = request.cardField!;
+    if (!await mayReveal(context, ref) || !mounted) return null;
+    final needsCvv = field == 'cvv' || request.fillAll;
     final cvv = needsCvv ? await _cvv(card) : null;
-    if (!mounted) return;
-    if (widget.request.fillAll) {
+    if (!mounted) return null;
+    if (request.fillAll) {
       final all = CardFill.allOf(card, cvv: cvv);
       final number = all['NUMBER'];
       if (number == null) {
         showSnack(context, context.l10n.pickMissing);
-        return;
+        return null;
       }
-      await _answer(number, card: all);
-      return;
+      return ZtPickAnswer(number, card: all);
     }
     final value = CardFill.detail(card, field, cvv: cvv);
     if (value == null) {
       showSnack(context, context.l10n.pickMissing);
-      return;
+      return null;
     }
-    await _answer(value);
+    return ZtPickAnswer(value);
   }
 
-  Future<void> _pickItem(WalletItem item) async {
+  Future<ZtPickAnswer?> _pickItem(WalletItem item) async {
     final picked = await Navigator.of(
       context,
     ).push<String>(MaterialPageRoute(builder: (_) => _ItemDetails(item: item)));
-    if (picked != null) await _answer(picked);
+    return picked == null ? null : ZtPickAnswer(picked);
   }
 
   String _detailName(AppL10n l, String field) => switch (field) {
@@ -89,65 +97,26 @@ class _PickPageState extends ConsumerState<PickPage> {
         ? l.pickCardHint(_detailName(l, request.cardField!))
         : l.pickHint;
     final today = ref.watch(todayProvider);
-    return PopScope(
-      canPop: true,
-      onPopInvokedWithResult: (didPop, _) {
-        // Leaving without a pick answers "nothing".
-        if (didPop && !_answered) {
-          _answered = true;
-          ref.read(deviceBridgeProvider).finishPick(null);
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(request.fillAll ? l.pickFillTitle : l.pickTitle),
-          leading: IconButton(
-            key: const Key('pick-close'),
-            tooltip: l.cancel,
-            icon: const Icon(Icons.close),
-            onPressed: () => _answer(null),
-          ),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.only(bottom: 24),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Text(hint, key: const Key('pick-hint')),
-            ),
-            if (items.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  request.forCard ? l.pickNoCards : l.pickNothing,
-                  key: const Key('pick-empty'),
-                  textAlign: TextAlign.center,
-                ),
-              ),
+    return ZtPickPage(
+      title: request.fillAll ? l.pickFillTitle : l.pickTitle,
+      hint: hint,
+      emptyText: (_) => request.forCard ? l.pickNoCards : l.pickNothing,
+      sections: (_) => [
+        ZtPickSection(
+          entries: [
             for (final item in items)
-              ListTile(
+              ZtPickEntry(
                 key: Key('pick-${item.id}'),
                 leading: TypeBadge(item.type),
-                title: Text(
-                  itemName(context, item),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Builder(
-                  builder: (context) {
-                    final s = itemSubtitle(context, item);
-                    return s.isEmpty
-                        ? const SizedBox.shrink()
-                        : Text(s, maxLines: 1, overflow: TextOverflow.ellipsis);
-                  },
-                ),
+                title: itemName(context, item),
+                subtitle: itemSubtitle(context, item),
                 trailing: ExpiryBadge(item: item, today: today),
-                onTap: () =>
+                onPick: (_) =>
                     request.forCard ? _pickCard(item) : _pickItem(item),
               ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

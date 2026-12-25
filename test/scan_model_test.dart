@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/widgets.dart' show Matrix4;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart' as scanner;
+import 'package:zt_qr_scan/zt_qr_scan.dart' as scanner;
 import 'package:zero_trust_core/zero_trust_core.dart' show ZtAttachmentRef;
 import 'package:zerotrust_wallet/data/scan_image.dart';
 import 'package:zerotrust_wallet/model/item_code.dart';
