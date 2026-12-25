@@ -7,14 +7,16 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.CalendarContract
 import android.view.WindowManager
+import dev.sagron.zt_keyboard_pick.ZtKeyboardPick
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
  * The only screen of ZT Wallet. The channel also turns the screen up to
- * full brightness while a barcode is shown, draws PDF scans' pages, and
- * answers ZT Keyboard and ZT Browser (see [TextPick]).
+ * full brightness while a barcode is shown and draws PDF scans' pages. ZT
+ * Keyboard and ZT Browser ask for a card detail (WL4) through Core's
+ * zt_keyboard_pick ([ZtKeyboardPick]).
  *
  * FlutterFragmentActivity, not FlutterActivity: the biometric prompt
  * (local_auth) needs a FragmentActivity.
@@ -28,24 +30,22 @@ class MainActivity : FlutterFragmentActivity() {
     /** A pass opened or shared with the app, until Dart takes it. */
     private var incoming: Uri? = null
 
-    /** What ZT Keyboard or ZT Browser waits for the user to pick here (see [TextPick]). */
-    private var pick: Map<String, String>? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (TextPick.isPick(intent)) {
-            // Only another Zero-Trust app may ask; anyone else gets nothing.
-            if (TextPick.callerAllowed(this)) pick = TextPick.request(intent)
-            else TextPick.answer(this, null, null)
-            return
-        }
+        // ZT Keyboard's insert key and card chip, ZT Browser's "Fill card" (Core's
+        // zt_keyboard_pick): only another Zero-Trust app, signed with this app's key, may
+        // ask; anyone else is answered nothing and the screen closes. The Dart side reads
+        // the request once unlocked.
+        ZtKeyboardPick.onCreate(this)
+        // A pick, taken or refused, is not a pass to open.
+        if (ZtKeyboardPick.isPick(intent)) return
         if (savedInstanceState == null) remember(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         // A pick request is only honoured when it opens its own screen (onCreate), where
         // Android tells who is asking.
-        if (TextPick.isPick(intent)) return
+        if (ZtKeyboardPick.isPick(intent)) return
         super.onNewIntent(intent)
         remember(intent)
     }
@@ -148,19 +148,9 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(false)
                         }
                     }
-                    "takeIncomingFile" -> result.success(if (pick != null) null else takeIncoming())
-                    "pickRequest" -> result.success(pick)
-                    "finishPick" -> {
-                        if (pick != null) {
-                            pick = null
-                            TextPick.answer(
-                                this,
-                                call.argument<String>("text"),
-                                call.argument<Map<String, String>>("card"),
-                            )
-                        }
-                        result.success(null)
-                    }
+                    "takeIncomingFile" -> result.success(
+                        if (ZtKeyboardPick.isPicking(this)) null else takeIncoming(),
+                    )
                     "refreshWidget" -> {
                         CodeWidget.refresh(applicationContext)
                         result.success(null)

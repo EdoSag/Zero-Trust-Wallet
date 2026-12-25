@@ -1,7 +1,5 @@
-import 'dart:convert';
-
 import 'package:zero_trust_core/zero_trust_core.dart'
-    show LocalItem, ZtFamilySpace, ZtFamilySummary;
+    show ZtFamilySpace, ZtFamilySummary;
 
 import 'wallet_item.dart';
 
@@ -16,19 +14,15 @@ import 'wallet_item.dart';
 /// [ZtFamilySummary] (title, `at` = a pass's time, `due` = the expiry
 /// date). A payment
 /// card's security code is never in an item, so it is never shared. This
-/// account's phones refresh the copy; items switched off, moved out of a
-/// shared folder, trashed or deleted are removed. Other members' copies
-/// are never touched.
+/// account's phones refresh the copy through the suite's family publisher
+/// (zt_sharing_ui); items switched off, moved out of a shared folder,
+/// trashed or deleted are removed. Other members' copies are never touched.
 abstract final class FamilyShare {
   static const app = 'wallet';
   static const kind = 'wallet.item';
 
   static String itemId(String user, String id) =>
       ZtFamilySpace.itemId(app, 'item', '$user/$id');
-
-  /// Whether a circle item is one [user] wrote.
-  static bool isMine(String itemId, String user) =>
-      itemId.startsWith('$app/item/$user/');
 
   /// The writer's user id in a circle item's id, or null.
   static String? ownerOf(String itemId) {
@@ -80,29 +74,6 @@ abstract final class FamilyShare {
         if (circleOf(i, byId) == circleId)
           itemId(user, i.id): copyOf(i, titleOf(i)),
     };
-  }
-
-  /// What to save and delete in one circle: [want] against what it holds.
-  static ({Map<String, Map<String, Object?>> save, Set<String> delete}) diff({
-    required Iterable<LocalItem> existing,
-    required Map<String, Map<String, Object?>> want,
-    required String user,
-  }) {
-    final have = <String, LocalItem>{
-      for (final i in existing)
-        if (!i.deleted && ZtFamilySpace.belongsTo(i.itemId, app)) i.itemId: i,
-    };
-    return (
-      save: {
-        for (final e in want.entries)
-          if (jsonEncode(have[e.key]?.json) != jsonEncode(e.value))
-            e.key: e.value,
-      },
-      delete: {
-        for (final i in have.values)
-          if (!want.containsKey(i.itemId) && isMine(i.itemId, user)) i.itemId,
-      },
-    );
   }
 
   /// Another member's item from a circle's [json], or null when it isn't

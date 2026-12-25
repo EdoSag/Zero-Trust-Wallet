@@ -77,8 +77,9 @@ Wallet's own app key); folders are kind `folder`. No database change.
 - How: the other app opens ZT Wallet with `bz.zerotrust.action.PICK_TEXT`
   (category `bz.zerotrust.category.CARD`, extra
   `bz.zerotrust.extra.CARD_FIELD` = `number`, `expiry`, `expiryMonth`,
-  `expiryYear`, `cvv`, `name` or `all`). `TextPick.kt` answers only a
-  caller signed with the same key, and only from a fresh screen. The wallet
+  `expiryYear`, `cvv`, `name` or `all`). Core's `zt_keyboard_pick`
+  answers only another app signed with the same key, and only from a fresh
+  screen. The wallet
   unlocks as usual, asks for the fingerprint or password, and hands back
   only what was tapped (`bz.zerotrust.extra.TEXT`; for `all` also
   `bz.zerotrust.extra.CARD_NUMBER`, `_EXPIRY_MONTH`, `_EXPIRY_YEAR` (four

@@ -3,11 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zerotrust_wallet/data/wallet_family.dart';
 import 'package:zerotrust_wallet/model/family_share.dart';
 import 'package:zerotrust_wallet/model/wallet_item.dart';
 import 'package:zerotrust_wallet/ui/folders_page.dart';
 import 'package:zerotrust_wallet/ui/home_page.dart';
 import 'package:zerotrust_wallet/ui/item_page.dart';
+import 'package:zt_sharing_ui/zt_sharing_ui.dart';
 
 import 'support/app.dart';
 
@@ -84,8 +86,10 @@ void main() {
       );
       expect(want.keys, {'wallet/item/me/visa', 'wallet/item/me/passport'});
       expect(FamilyShare.ownerOf('wallet/item/me/visa'), 'me');
-      expect(FamilyShare.isMine('wallet/item/me/visa', 'me'), isTrue);
-      expect(FamilyShare.isMine('wallet/item/mel/visa', 'me'), isFalse);
+      // The shared publisher's default rule for what this account may
+      // remove: its own copies only.
+      expect(ztFamilyWrittenBy('wallet/item/me/visa', 'me'), isTrue);
+      expect(ztFamilyWrittenBy('wallet/item/mel/visa', 'me'), isFalse);
     });
 
     test('a copy: no scans, filing or reminder choice, with a summary', () {
@@ -125,22 +129,55 @@ void main() {
 
     test('only changes are written; only this account\'s copies go', () {
       final same = FamilyShare.copyOf(visa, 'Visa');
-      final changes = FamilyShare.diff(
-        existing: [
+      final circle = ZtFamilyCircle(
+        spaceId: 'c1',
+        myUserId: 'me',
+        items: [
           row('wallet/item/me/visa', same),
           row('wallet/item/me/old', same),
           row('wallet/item/yossi/ins', same),
           row('tasks/item/me/t1', {'kind': 'tasks.item'}),
           row('family.circle', {'name': 'Levi family'}),
         ],
+      );
+      // What the shared publisher writes for the wallet's publication,
+      // with its default rule for what goes.
+      final changes = ztFamilyDiff(
+        existing: circle.items,
         want: {
           'wallet/item/me/visa': same,
           'wallet/item/me/club': FamilyShare.copyOf(club, 'Club'),
         },
-        user: 'me',
+        app: FamilyShare.app,
+        mayDelete: (i) => ztFamilyWrittenBy(i.itemId, circle.myUserId),
       );
       expect(changes.save.keys, ['wallet/item/me/club']);
       expect(changes.delete, {'wallet/item/me/old'});
+    });
+
+    test('the publication asks each circle for this account\'s items', () {
+      final publication = walletPublication(
+        [
+          visa.copyWith(familyCircle: () => 'c1'),
+          club.copyWith(familyCircle: () => 'c2'),
+        ],
+        const [],
+        (i) => i.title,
+      );
+      expect(publication.app, 'wallet');
+      expect(publication.mayDelete, isNull);
+      expect(
+        publication
+            .want(const ZtFamilyCircle(spaceId: 'c1', myUserId: 'me'))
+            .keys,
+        ['wallet/item/me/visa'],
+      );
+      expect(
+        publication
+            .want(const ZtFamilyCircle(spaceId: 'c2', myUserId: 'you'))
+            .keys,
+        ['wallet/item/you/club'],
+      );
     });
   });
 

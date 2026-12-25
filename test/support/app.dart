@@ -12,7 +12,6 @@ import 'package:zerotrust_wallet/data/wallet_family.dart';
 import 'package:zerotrust_wallet/data/wallet_importer.dart';
 import 'package:zerotrust_wallet/data/wallet_store.dart';
 import 'package:zerotrust_wallet/l10n/l10n.dart';
-import 'package:zerotrust_wallet/model/card_fill.dart';
 import 'package:zerotrust_wallet/model/family_share.dart';
 import 'package:zerotrust_wallet/model/wallet_item.dart';
 import 'package:zerotrust_wallet/model/item_code.dart';
@@ -24,6 +23,8 @@ import 'package:zerotrust_wallet/platform/files.dart';
 import 'package:zerotrust_wallet/platform/reminders.dart';
 import 'package:zerotrust_wallet/platform/reveal_gate.dart';
 import 'package:zerotrust_wallet/platform/text_reader.dart';
+import 'package:zt_keyboard_pick/testing.dart';
+import 'package:zt_keyboard_pick/zt_keyboard_pick.dart';
 import 'package:zt_reminders/zt_reminders.dart';
 
 /// The day the tests' clock shows.
@@ -172,19 +173,6 @@ class FakeBridge implements DeviceBridge {
 
   @override
   Future<void> refreshWidget() async => widgetRefreshes++;
-
-  /// What a keyboard or browser asks for; null: a normal start.
-  PickRequest? pick;
-
-  /// The answers given: (text, card details).
-  final picked = <(String?, Map<String, String>?)>[];
-
-  @override
-  Future<PickRequest?> pickRequest() async => pick;
-
-  @override
-  Future<void> finishPick(String? text, {Map<String, String>? card}) async =>
-      picked.add((text, card));
 }
 
 /// The home screen widget's picture, in memory.
@@ -313,6 +301,11 @@ late ZtMemoryNotifications reminders;
 late MemoryCodeWidget codeWidget;
 late FakeFamilySync familySync;
 
+/// ZT Keyboard's or ZT Browser's pick (WL4), in place of the way to the
+/// asking app: set `picks.pending` before the app starts; the answers given
+/// are in `picks.answers`. No request: a normal start.
+late FakeZtKeyboardPick picks;
+
 /// Ids for imported items, counting up through a test run.
 var importIds = 0;
 
@@ -343,6 +336,7 @@ Widget app(
   Locale locale = ZtLanguages.english,
 }) {
   familySync = FakeFamilySync();
+  ZtKeyboardPick.instance = picks = FakeZtKeyboardPick();
   bridge = FakeBridge();
   reveal = FakeReveal();
   scanStore = MemoryScanStore();

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zt_qr_scan/zt_qr_scan.dart';
 
 import '../data/card_codes.dart';
 import '../data/scan_store.dart';
@@ -13,7 +14,6 @@ import '../model/item_code.dart';
 import '../model/scan_reading.dart';
 import '../model/wallet_item.dart';
 import '../platform/camera.dart';
-import '../platform/code_reader.dart';
 import 'code_pages.dart';
 import 'common.dart';
 import 'crop_page.dart';
@@ -400,7 +400,7 @@ class _EditItemPageState extends ConsumerState<EditItemPage> {
       default:
         final bytes = await ref.read(picturesProvider).pickPhoto();
         if (bytes == null || !mounted) return;
-        final value = await readQrFromImage(bytes);
+        final value = await ztReadQrFromPicture(bytes);
         if (!mounted) return;
         if (value == null || value.isEmpty) {
           showSnack(context, l.codeNotFound);

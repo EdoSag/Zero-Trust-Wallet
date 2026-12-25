@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zt_keyboard_pick/zt_keyboard_pick.dart';
 import 'package:zt_reminders/zt_reminders.dart';
 
 import '../data/wallet_family.dart';
@@ -76,14 +77,13 @@ class _WalletChoresState extends ConsumerState<WalletChores> {
     super.dispose();
   }
 
+  /// WL4: the pick page over the unlocked wallet, when ZT Keyboard or ZT
+  /// Browser opened it to pick a card detail (the Android side already
+  /// checked the caller is signed with our key); answered once, with what
+  /// the person taps or nothing.
   Future<void> _openPick() async {
-    final request = await ref.read(deviceBridgeProvider).pickRequest();
-    if (request == null || !mounted) return;
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => PickPage(request: request)),
-      ),
-    );
+    if (await ZtKeyboardPick.instance.request() == null || !mounted) return;
+    unawaited(takeWalletKeyboardPick(context));
   }
 
   void _onResume() {

@@ -1,28 +1,6 @@
 import 'card_number.dart';
 import 'wallet_item.dart';
 
-/// What ZT Keyboard or ZT Browser asks ZT Wallet for (WL4), from the
-/// Android side once it has checked the caller is signed with our key.
-class PickRequest {
-  const PickRequest({this.cardField});
-
-  /// From the channel: `{}` or `{"card": field}`.
-  static PickRequest? fromChannel(Object? value) {
-    if (value is! Map) return null;
-    final card = value['card'];
-    return PickRequest(cardField: card is String ? card : null);
-  }
-
-  /// The card detail asked for (one of [CardFill.fields], or `all` for
-  /// "Fill card"), or null: any detail of any item (the insert key).
-  final String? cardField;
-
-  bool get forCard => cardField != null;
-
-  /// ZT Browser's "Fill card": every detail at once.
-  bool get fillAll => cardField == CardFill.all;
-}
-
 /// A payment card's details as checkout forms want them.
 abstract final class CardFill {
   static const all = 'all';

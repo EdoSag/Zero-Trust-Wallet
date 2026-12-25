@@ -24,7 +24,7 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
   # WL2: expiry reminders, set on the phone (no push service): the suite's
   # reminders (flutter_local_notifications 23, as ZT Meds). Same commit as
   # zero_trust_core.
@@ -32,7 +32,31 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_reminders
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
+  # WL3's ZT Family circles: the shared circle list and publisher (nothing
+  # while locked, read again after every write). Same commit as
+  # zero_trust_core.
+  zt_sharing_ui:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_sharing_ui
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
+  # The suite's scan page (ZXing, no Google services; every barcode kind
+  # here) and the reader for a QR code in a picked picture. Same commit as
+  # zero_trust_core.
+  zt_qr_scan:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_qr_scan
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
+  # WL4: ZT Keyboard's insert key and card chip and ZT Browser's "Fill
+  # card": who may ask, the request and answer, and the pick page Wallet
+  # fills with its items. Same commit as zero_trust_core.
+  zt_keyboard_pick:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_keyboard_pick
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.9.0
   flutter_dotenv: ^6.0.1
@@ -50,11 +74,6 @@ dependencies:
   # location and other EXIF data), pure Dart.
   image: ^4.13.1
   path_provider: ^2.1.6
-  # Scans a barcode or QR code with the camera (ZXing, no Google services),
-  # the same scanner ZT Authenticator uses.
-  qr_code_scanner_plus: ">=2.1.2 <2.2.0"
-  # Reads a code out of a picked picture (pure Dart).
-  zxing2: ^0.2.4
   # Draws a card's barcode or QR code (Code 128, EAN, QR, PDF417, Aztec,
   # Data Matrix...), pure Dart.
   barcode_widget: ^2.0.4
@@ -73,7 +92,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
