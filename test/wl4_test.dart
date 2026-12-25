@@ -140,6 +140,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(WalletPickPage), findsOneWidget);
+      // Going back answers nothing, and ends this pick.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(picks.answers.single, isNull);
     });
 
     testWidgets('"Fill card" in ZT Browser: every detail at once', (
